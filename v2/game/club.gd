@@ -1,0 +1,281 @@
+extends "res://world.gd"
+const WORK={0:"哑铃弯举",1:"杠铃深蹲",2:"重拳沙袋",10:"杠铃硬拉",11:"高位下拉",12:"坐姿推胸",13:"坐姿腿屈伸"}
+const TARGETS={0:"肱二头肌",1:"臀腿",2:"肩臂",10:"后链",11:"背阔肌",12:"胸肌",13:"股四头肌"}
+var hardware={}
+var stations=[]
+var doors=[]
+var glass
+var nearby={}
+var engaged={}
+var carried={}
+var slot_marker
+var slot_label
+var pulse=0.
+var door_t=0.
+var light_mat
+var cable_mesh
+var training_load=[0,0,0,0]
+var muscle=0
+var footprint
+var shadow_material
+var flat=PlaneMesh.new()
+func shadow(p,x,z,w,d,y=.014):
+	var o=mesh(p,flat,Vector3(x,y,z),Vector3(w,1,d),shadow_material)
+	o.cast_shadow=0
+	return o
+func get_group(k):
+	if k in [1,10,13]:return 1
+	if k==11:return 2
+	if k==12:return 3
+	return 0
+func pump(index):
+	return 1.-exp(-training_load[index]*.045)
+var gym_reps=0
+func unit(p,key,at=Vector3.ZERO):
+	return mesh(p,hardware[key],at,Vector3.ONE)
+func club_build():
+	shadow_material=ShaderMaterial.new()
+	shadow_material.shader=preload("res://contact.gdshader")
+	flat.size=Vector2.ONE
+	footprint=shadow(town,0,0,.926,.546,.167)
+	var parts=preload("res://club.glb").instantiate()
+	for o in parts.get_children():hardware[o.name]=o.mesh
+	parts.free()
+	unit(town,"Pavilion")
+	unit(town,"Lobby")
+	slot_marker=node(town)
+	slot_label=text3(slot_marker,Vector3(0,.294,0),"",.092,ACID)
+	slot_label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	slot_label.outline_size=22
+	slot_label.outline_modulate=Color(INK)
+	for s in [-1,1]:
+		box(slot_marker,.22*s,0,0,.012,.237,.017,"!"+ACID)
+		for j in [-1,1]:box(slot_marker,.18*s,.118*j,0,.092,.012,.017,"!"+ACID)
+	box(slot_marker,0,-.129,0,.438,.017,.022,"!"+ACID)
+	slot_marker.hide()
+	for s in [-1,1]:
+		for z in [-22.7,-42.8]:
+			bound(town,Vector3(19.4*s,2.5,z),Vector3(8.64,5.,8.57))
+			var shop="果 核    /    JUICE" if (z< -30)==(s>0) else "潮 汐    /    COFFEE"
+			text3(town,Vector3(15.191*s,3.94,z),shop,.515,CHALK,-s*PI/2.)
+			text3(town,Vector3(19.4*s,3.909,z+4.328),shop,.539,CHALK)
+			text3(town,Vector3(14.12*s,4.123,z+4.021),"JUICE" if (z< -30)==(s>0) else "CAFE",.416,CHALK)
+		for j in range(3):bound(town,Vector3(s*(3.45+j*3),.459,-17.13),Vector3(.21,.913,.21))
+
+	var f=ShaderMaterial.new()
+	f.shader=preload("res://rubber.gdshader")
+	box(town,0,.07,0,26,.12,24,f)
+	# Maple running lane linking the two doors and the main hall.
+	for i in 22:
+		var x=(i-10.5)*.137
+		box(town,x,.132,0,.136,.015,23.93,["be895a","ce9b67","c78e5d","c79265","b57d52"][i%5])
+	for j in 15:
+		box(town,0,.134,-7.66-j*.295,25.73,.019,.289,"688082" if j%2 else "647b7c")
+	for j in 4:
+		box(town,0,.145,-7.94-j*1.1,4.36,.01,.055,CHALK)
+	for s in [-1,1]:
+		box(town,s*1.556,.14,1.7,.06,.027,19.1,"!ff9736")
+		for j in 6:
+			box(town,s*.171,.145,8-j*2.65,.415,.015,.067,CHALK).rotation.y=-s*.5
+		for x in [5.38,9.017]:
+			box(town,s*x,.137,1.67,.042,.016,18.39,"789897")
+		for z in [-5.32,-.52,4.28,8.94]:
+			box(town,s*7.17,.136,z,10.49,.014,.039,"789897")
+		for z in [-11.82,-7.54]:
+			bound(town,Vector3(s*7.69,2.4,z),Vector3(10.62,4.8,.19))
+			bound(town,Vector3(0,4.98,z),Vector3(4.92,1.84,.29))
+		bound(town,Vector3(12.71*s,3.,0),Vector3(.54,6.,24))
+		bound(town,Vector3(6.1*s,.7,-9.34),Vector3(3.48,1.41,.92))
+		bound(town,Vector3(10.*s,1.26,-8.22),Vector3(4.12,2.52,1.))
+		bound(town,Vector3(s*3.75,.68,-10.46),Vector3(.54,1.36,.54))
+		text3(town,Vector3(6.46*s,2.61,11.5),"MOVE  /  MORE" if s>0 else "BREAK  /  LIMITS",.77,CHALK,PI)
+		text3(town,Vector3(6.46*s,1.761,11.5),"海 湾 力 量 俱 乐 部    +    02",.269,ACID,PI)
+		for z in [-3.42,1.16,6.23]:
+			var l=OmniLight3D.new()
+			town.add_child(l)
+			l.position=Vector3(5.1*s,4.32,z+1.1)
+			l.light_color=Color("fff0dd" if z>2 else "dbf7ff")
+			l.omni_range=9.
+			l.omni_attenuation=1.32
+			l.light_energy=1.874
+			l.position.y=3.85
+			if absf(z)<1.4:
+				l.shadow_enabled=true
+				l.shadow_bias=.107
+	bound(town,Vector3(0,2.87,11.9),Vector3(26,5.8,.26))
+	bound(town,Vector3(0,8.88,0),Vector3(26,7.22,24))
+	glass=StandardMaterial3D.new()
+	glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color=Color("52a7b62b")
+	glass.roughness=.16
+	for z in [-11.82,-7.54]:
+		for s in [-1,1]:
+			box(town,s*7.57,2.13,z,9.923,3.8,.044,glass).cast_shadow=0
+			var door=node(town,Vector3(s*1.19,.13,z+.16))
+			doors.append([door,s])
+			box(door,0,1.96,0,2.39,3.91,.044,glass).cast_shadow=0
+			for u in [-1,1]:box(door,u*1.177,1.96,0,.071,3.91,.071,INK)
+			for y in [.069,1.14,3.78]:box(door,0,y,0,2.39,.075,.072,CHALK)
+			box(door,-s*.896,1.29,.098,.042,.71,.057,"ff8937")
+		text3(town,Vector3(0,4.575,z+.18),"出 口     /     海 湾 大 道    ↑" if z>-10 else "海 湾 大 道     /     02",.395,AQUA)
+	box(town,0,5.237,-13.91,12.03,1.029,.208,INK)
+	box(town,0,4.733,-13.923,12.05,.04,.224,"!"+ACID)
+	for s in [-1,1]:
+		for j in 3:box(town,s*(4.57+j*.3),5.24,-14.03,.142,.567,.031,"!"+HEAT).rotation.z=-.36
+	text3(town,Vector3(0,5.242,-14.038),"海 湾 力 量    /    BREAKWATER",.511,CHALK,PI)
+	text3(town,Vector3(0,4.69,-7.75),"训 练 大 厅    /    TRAINING",.45,CHALK,PI)
+	for s in [-1,1]:
+		# Adjustable strip lights along the aisle
+		for z in [-4.,2.1,6.7]:
+			var light=SpotLight3D.new()
+			town.add_child(light)
+			light.position=Vector3(s*2.365,4.63,z+.97)
+			light.rotation_degrees.x=-71
+			light.light_color=Color("fff4df")
+			light.spot_range=7.4
+			light.spot_angle=54.
+			light.light_energy=2.85
+			light.spot_attenuation=.68
+		placard(4.438*s,5.14,"01   自由重量   /   FREE" if s<0 else "02   硬拉区   /   LIFT",HEAT)
+		placard(5.14*s,.53,"03   背部与腿   /   PULL" if s<0 else "04   胸肩与腿   /   PUSH",AQUA)
+		placard(5.14*s,-4.91,"05   深蹲区   /   SQUAT",HEAT)
+		setup_station(0,s*2.862,6.47,0)
+		setup_station(0,s*8.24,-3.17,0)
+		setup_station(10,s*7.025,6.47,1 if s<0 else 2)
+		setup_station(2,s*10.76,6.19,0)
+		setup_station(1,s*3.93,-3.28,2 if s<0 else 1)
+		setup_station(11 if s<0 else 12,s*3.22,1.87,0)
+		setup_station(13,s*7.,1.87,0)
+		setup_station(12 if s<0 else 11,s*10.58,1.87,0)
+	light_mat=StandardMaterial3D.new()
+	light_mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	light_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	light_mat.albedo_color=Color("cbff4159")
+	cable_mesh=CylinderMesh.new()
+	cable_mesh.height=1.
+	cable_mesh.top_radius=.011
+	cable_mesh.bottom_radius=.011
+	cable_mesh.radial_segments=8
+
+func bound(o,p,d):
+	obs.append([o,AABB(p-d*.5,d)])
+
+func placard(x,z,label,c):
+	var frame=node(town,Vector3(x,3.794,z))
+	box(frame,0,0,0,3.984,.588,.117,INK)
+	for s in [-1,1]:box(frame,s*1.663,.679,0,.024,1.322,.021,INK)
+	box(frame,0,-.281,0,3.984,.037,.143,"!"+c)
+	for s in [-1,1]:text3(frame,Vector3(0,.025,.067*s),label,.252,CHALK,0 if s>0 else PI)
+
+func setup_station(k,x,z,opt):
+	var at=Vector3(x,.145,z)
+	var root=node(town,at)
+	var st={"k":k,"at":at,"root":root,"kg":0,"id":stations.size(),"move":null,"main":null}
+	if k==0:
+		shadow(root,0,0,3.25,1.15)
+		for s in [-1,1]:shadow(root,1.11*s,0,.62,1.08,.019)
+		unit(root,"FreeRack")
+		bound(root,at+Vector3(0,.398,0),Vector3(2.46,.796,.71))
+		for row in [-1,1]:
+			for j in 5:
+				var p=Vector3((j-2)*.438,.516+row*.154+.126,row*.166)
+				var pair=node(root,p)
+				var mass=[5,8,12,16,20][j]
+				for s in [-1,1]:
+					var item=unit(pair,"Dumb"+str(j),Vector3(.11*s,0,0))
+					item.rotation.y=PI*.5
+					for a in [-1,1]:text3(pair,Vector3(.11*s,0,.155*a),str(mass),.046,CHALK if j<2 else "ffcb59",0 if a==1 else PI)
+				var u=st.duplicate()
+				u.kg=mass
+				u.at=at+p
+				u.row=row
+				u.move=pair
+				u.main=pair.get_child(0)
+				u.id=stations.size()
+				u.type=j
+				stations.append(u)
+		return
+	shadow(root,0,0,2.64,2.31)
+	if k in [1,10]:
+		for s in [-1,1]:shadow(root,s*.789,0,.873,.75,.09)
+		unit(root,"Platform")
+		st.kg=[40,60,100][opt]
+		if k==1:
+			st.main=unit(root,"SquatRack")
+			for a in [-1,1]:bound(root,at+Vector3(a*.618,1.15,0),Vector3(.18,2.3,1.88))
+		st.move=unit(root,"Olympic"+str(opt),Vector3(0,1.433,-.177) if k==1 else Vector3(0,.304,0))
+		if k==10:st.main=st.move
+		text3(root,Vector3(0,.094,.838),str(st.kg)+"  KG",.162,INK).rotation.x=-PI*.5
+	elif k==2:
+		st.main=unit(root,"PunchStand")
+		st.move=unit(root,"PunchBag",Vector3(0,2.47,0))
+		bound(root,at+Vector3(0,1.28,-.117),Vector3(1.48,2.56,.927))
+	else:
+		shadow(root,.76,.15,.96,1.04,.017)
+		st.kg=[45,55,35][k-11]
+		st.main=unit(root,["Pulldown","ChestPress","Knee"][k-11])
+		unit(root,"Stack",Vector3(.82,0,.1))
+		st.load=unit(root,"Load",Vector3(.82,.825,.1))
+		st.move=unit(root,["PulleyBar","PressLever","Extension"][k-11],grip_point(k,0))
+		st.wire=mesh(root,CylinderMesh.new(),Vector3.ZERO,Vector3.ONE,INK)
+		st.wire.mesh.height=1.
+		st.wire.mesh.top_radius=.012
+		st.wire.mesh.bottom_radius=.012
+		st.wire.mesh.radial_segments=8
+		update_machine(st,0)
+		text3(root,Vector3(.82,1.571,.219),str(st.kg)+" KG",.062,CHALK)
+		bound(root,at+Vector3(.21,1.,0),Vector3(1.719,2.,1.26))
+	st.rest=st.move.transform
+	stations.append(st)
+
+func grip_point(k,f):
+	if k==11:return Vector3(0,1.875-.58*f,-.384-.041*f)
+	if k==12:return Vector3(0,1.7,.178)
+	return Vector3(0,.553,-.416)
+func update_machine(st,f):
+	st.move.position=grip_point(st.k,f)
+	if st.k==12:st.move.rotation.x=f*.584
+	if st.k==13:st.move.rotation.x=f*1.22
+	st.load.position.y=.825+.386*f
+	var a=Vector3(.82,1.811,.102)
+	var b=st.load.position+Vector3.UP*.301
+	st.wire.position=(a+b)*.5
+	st.wire.scale.y=a.distance_to(b)
+	if st.k==11:
+		if not st.has("line"):st.line=mesh(st.root,st.wire.mesh,Vector3.ZERO,Vector3.ONE,INK)
+		var c=st.move.position+Vector3.UP*.083
+		st.line.position=c.lerp(Vector3(0,2.25,-.39),.5)
+		st.line.scale.y=2.25-c.y
+	if st.k==13:
+		st.wire.position.z=.1
+func highlight(st,on):
+	if st.is_empty():return
+	if st.k==0:
+		for o in st.move.get_children():
+			if o is MeshInstance3D:o.material_overlay=light_mat if on else null
+	else:st.main.material_overlay=light_mat if on else null
+
+func doors_update(p,dt):
+	door_t=move_toward(door_t,1. if absf(p.x)<5.45 and p.z> -17.7 and p.z< -3.1 else 0.,dt*3.74)
+	for pair in doors:pair[0].position.x=pair[1]*(1.19+2.47*smoothstep(0.,1.,door_t))
+
+func scan(p,active=false):
+	var win={}
+	var best=99.
+	if not active and p.z> -6.65 and p.z<11.8 and absf(p.x)<12.47:
+		for st in stations:
+			var v=p-st.at
+			v.y=0
+			if st.k==0 and (p.z-st.at.z)*st.row<0:continue
+			var threshold=2.26 if st.k!=0 else 2.01
+			if v.length()<threshold and v.length()<best:
+				best=v.length()
+				win=st
+	if nearby.get("id",-1)!=win.get("id",-1):
+		highlight(nearby,false)
+		nearby=win
+		highlight(nearby,true)
+	slot_marker.visible=nearby.get("k",-1)==0 and nearby.id!=carried.get("id",-1)
+	if slot_marker.visible:
+		slot_marker.position=nearby.at+Vector3(0,.003,.181*nearby.row)
+		slot_label.text="%d kg"%nearby.kg
