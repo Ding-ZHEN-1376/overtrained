@@ -1,0 +1,13 @@
+**/.godot/
+**/dist/
+**/checks/*
+!**/checks/verify.ps1
+**/shots/
+*.exe
+*.zip
+*.blend[0-9]*
+*.log
+__pycache__/
+*.tmp
+*.pck
+*.cfg.bak
