@@ -45,6 +45,7 @@ func button(x,y,w,h,word,c=L,s=18):
 	if not hot:panel(x,y,7,h,c,3)
 	txt(x+w*.5,y+h*.5+s*.36,word,s,NAVY if hot else W,true)
 func button_at(p):
+	if within(p,912,112,132,43):return 13
 	for i in 8:
 		if within(p,240+i%2*257,219+floori(i/2.)*76,242,61):return i
 	if g.state=="town" and g.freight<0:
@@ -63,12 +64,14 @@ func draw_pause():
 	var items=["继续游戏","切换视角","正面展示","自动引路","切换街区" if g.stage in [3,4] else "街区路线 · 车和树","声音   "+("关" if g.mute else "开"),"确认重新开始" if g.confirm>0 else ("登月强化" if g.passed else "重新开始"),"全屏 / 窗口"]
 	for i in 8:button(240+i%2*257,219+floori(i/2.)*76,242,61,items[i],O if i==6 else L)
 	if g.state=="town" and g.freight<0:
-		txt(800,155,"俱乐部    /    快捷导航",19,A)
+		txt(800,149,"快速导航",19,A)
 		for i in 5:
 			button(794,183+i*70,246,56,["体型档案   /   B","训练图鉴   /   T","前往食堂","前往药店","去街上接活"][i],[A,L,WARM,A,WARM][i])
 	elif g.freight>=0:txt(827,275,"交货后可用导航",19,WARM)
+	button(912,112,132,43,"保存退出",O,16)
 	rect(244,535,790,2,M)
-	txt(640,581,"单击左键开始或停止   ·   滚轮切换视角   ·   中键随时打开菜单",17,B,true)
+	txt(640,566,"本轮用餐 %d 次      ·      搬运 %d 趟      ·      购买强化 %d 次"%[g.book.meals,g.book.jobs,g.book.purchases],17,A,true)
+	txt(640,601,"单击左键开始或停止   ·   滚轮切换视角   ·   中键随时打开菜单" if not g.lap else "永久强化     力量收益 +%d%%    /    训练耗时 −%d%%"%[g.power_rank*20,g.speed_rank*12],16,B,true)
 func body_row(p):
 	for i in 20:
 		if within(p,542+335*(i/10),160+(i%10)*39,312,36):return i
@@ -120,7 +123,10 @@ func dossier():
 	txt(553,591,("推荐补练    " if n<0 else "对应器械    ")+bk.EX[rec][0]+"    /    "+bk.names(bk.EX[rec][1]),18,L)
 	button(545,615,295,62,"前往推荐器械")
 	button(871,615,309,62,"返回游戏",A)
-	button(93,627,325,52,"拖动旋转    /    点击转身",A,16)
+	button(61,626,178,50,"拖动旋转 / 转身",A,16)
+	button(261,626,184,50,"返回当前体型" if g.baseline else "对比开局体型",L,16)
+	panel(63,553,366,47,D)
+	txt(244,584,"第一天    ·    138 kg    /    体脂 42.8%" if g.baseline else "已减脂 %.1f kg     /     增肌 %.1f kg"%[59.-bk.fat,bk.mass()-79.-bk.fat],17,L,true)
 func anatomy(x,y,sc,idx):
 	var ex=g.book.EX[idx]
 	draw_set_transform(Vector2(x,y),0,Vector2.ONE*sc)
@@ -244,7 +250,9 @@ func stats():
 	rect(157,64,102,9,M)
 	rect(157,64,b.energy*1.02,9,energy_color)
 	txt(282,65,"¥%d"%b.money,21,WARM)
-	txt(47,109,"%.1f kg     体脂 %.1f%%    %.2f m"%[b.mass(),b.fat_percent(),g.size*1.86 if g.state=="town" else 42.],17,A)
+	if g.stage>=3 and (g.pos.z< -12. or g.state!="town"):
+		txt(47,109,"街头训练免体力      ·      身高 %.2f m"%(g.size*1.86 if g.state=="town" else 42.),16,A)
+	else:txt(47,109,"%.1f kg     体脂 %.1f%%    %.2f m"%[b.mass(),b.fat_percent(),g.size*1.86],17,A)
 	var row=0
 	for j in range(1,7):
 		if b.effects[j]>0:
@@ -303,14 +311,14 @@ func play():
 	elif not st.is_empty():
 		var r=g.routine(st)
 		var ex=b.EX[r]
-		panel(21,469,397,176,D,8)
-		panel(23,469,11,176,A,5)
-		anatomy(79,498,.865,r)
-		txt(230,510,"主练",15,RED)
-		txt(230,536,b.names(ex[1]),17,W)
-		txt(230,575,"辅助",15,WARM)
+		panel(860,469,397,176,D,8)
+		panel(862,469,11,176,A,5)
+		anatomy(918,498,.865,r)
+		txt(1069,510,"主练",15,RED)
+		txt(1069,536,b.names(ex[1]),17,W)
+		txt(1069,575,"辅助",15,WARM)
 		for j in ex[2].size():
-			txt(230+82*(j%2),600+22*(j/2),b.GROUPS[ex[2][j]],15,W)
+			txt(1069+82*(j%2),600+22*(j/2),b.GROUPS[ex[2][j]],15,W)
 		panel(442,532,407,112,D)
 		txt(640,575,ex[0]+("   %d kg"%st.kg if st.kg else ""),23,W,true)
 		var call="单击左键自动练    /    体力 −%d"%b.cost()
@@ -343,6 +351,7 @@ func play():
 		panel(967,y-36,253,76 if k>=0 and g.WORK.has(k) else 48,D)
 		txt(997,y,"力量  "+g.popup,22,L)
 		if k>=0 and g.WORK.has(k):txt(996,y+26,"%s  +%.1f"%[b.GROUPS[b.EX[g.active_move][1][0]],b.last_gain],16,W)
+	if st.get("k",-1)==0 and g.carried.is_empty():tip="横移选重量    WASD 移动    空格跳跃    滚轮视角    右键导航    B 体型"
 	if not g.carried.is_empty() and k<0:tip="右键归还哑铃    中键菜单    B 体型    T 训练图鉴"
 	panel(321,662,638,38,D)
 	txt(640,688,tip,16,W,true)

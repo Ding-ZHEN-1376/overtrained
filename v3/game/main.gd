@@ -140,6 +140,7 @@ func restore():
 
 var mouse_grace=0.
 func pause_game(v):
+	destination=-1
 	mouse_grace=.11
 	paused=v
 	presses.clear()
@@ -157,7 +158,7 @@ func reset_run():
 	total=0
 	gym_reps=0
 	book=Plan.new()
-	opened=passed or lap>0
+	opened=true
 	clock=0
 	save_run()
 	get_tree().reload_current_scene()
@@ -194,6 +195,10 @@ func _input(e):
 			elif paused:
 				var id=ui.button_at(e.position)
 				if id<0:return
+				if id==13:
+					save_run()
+					if not save_fail:get_tree().quit()
+					return
 				if id>=8:
 					if id==8:change_page("body")
 					elif id==9:change_page("guide")
@@ -378,7 +383,7 @@ func move_player(dt):
 			var sight=nav_look-pos
 			yaw=atan2(-sight.x,-sight.z)
 			pitch=-.512 if nearby.get("k",-1)==0 and desk<0 else (-.18 if desk<0 else .08)
-			say("已到达   /   "+nav_title,1.14)
+			if desk<0:say("已到达   /   "+nav_title,1.14)
 		elif destination<0 and ((near_id==stage and (alt<0 or spot==alt)) or (stage==7 and pos.distance_to(target)<35)):
 			auto_walk=false
 		else:
@@ -894,6 +899,7 @@ func club_rep(dt):
 		if k!=2:sound("plate",-7.,randf_range(.86,1.04))
 		if not auto_rep or book.energy<book.cost():
 			cancel()
+			return_weights()
 			say("体力用完   /   右键菜单 前往食堂",2.2)
 		else:
 			combo+=1
@@ -905,6 +911,8 @@ var destination=-1
 var nav_point=Vector3.ZERO
 var nav_look=Vector3.ZERO
 var nav_title=""
+var baseline=false
+var fresh=Plan.new()
 var notice=""
 var drag=false
 var opened=false
@@ -922,6 +930,7 @@ func change_page(next):
 	presses.clear()
 	queued=false
 	page=next
+	baseline=false
 	mouse_grace=.135
 	notice=""
 	paused=false
@@ -934,6 +943,7 @@ func change_page(next):
 	else:
 		studio.hide()
 		if state=="town":
+			cam.near=.024
 			camera(1.)
 			animate()
 	if next=="":save_run()
@@ -947,8 +957,19 @@ func studio_view(dt):
 	cam.fov=36
 	cam.near=.042
 	cam.position=Vector3(-1.08,studio_y+1.099,-4.11)
+	if bulk>.55:
+		cam.position+=Vector3(-.17,.046,-.63)*bulk
 	cam.rotation=Vector3(-.052,PI,0)
-	animate()
+	if baseline:
+		# Only the studio preview uses the untrained proportions.
+		var actual=book
+		var mass_scale=bulk
+		book=fresh
+		bulk=0.
+		animate()
+		bulk=mass_scale
+		book=actual
+	else:animate()
 func page_event(e):
 	if e is InputEventMouseMotion:
 		if drag:turntable+=e.relative.x*.014
@@ -969,7 +990,9 @@ func page_event(e):
 		if page=="intro":
 			change_page("")
 		elif p.x<504:
-			if p.y>605:turntable+=PI
+			if p.y>605:
+				if p.x<253:turntable+=PI
+				else:baseline=not baseline
 			else:drag=true
 		elif p.y>608:
 			if p.x<850:travel(book.recommend())

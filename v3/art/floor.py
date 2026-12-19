@@ -41,7 +41,7 @@ for s in (-1,1):
  for z in (-5.32,-.52,4.28,8.94):slab(s*7.17,.14,z,10.49,.009,.039,'ACBFCE')
  side='West' if s<0 else 'East'
  c=group(side+' | 20 dumbbell pairs')
- for x,z in [(s*2.862,6.47),(s*8.24,-3.17)]:
+ for x,z in [(s*2.862,6.47),(s*8.24,-2.34)]:
   add(c,'FreeRack',x,.145,z)
   for r in [-1,1]:
    for j in range(5):
@@ -64,6 +64,15 @@ for s in (-1,1):
   add(c,'Stack',x+.82,.145,1.97)
   add(c,'Load',x+.82,.97,1.97)
   add(c,['PulleyBar','PressLever','Extension'][k],x,.145+[1.875,1.7,.553][k],1.87+[-.384,.178,-.416][k])
+with bpy.data.libraries.load(str(root/'art'/'BayMarket.blend'),link=False) as (project,out):
+ out.objects=['Diner','Pharmacy','Depot','Unload','TwistBase','TwistBall']
+c=group('03 | Market and freight')
+for o,at,angle in zip(out.objects,[(-7.36,.14,-7.33),(7.36,.14,-7.33),(8.73,.1,-14.67),(-8.73,.1,-14.67),(10.97,.145,-3.17),(10.97,.515,-3.731)],[0,0,-math.pi/2,math.pi/2,0,0]):
+ c.objects.link(o)
+ o.location=v(*at)
+ o.rotation_euler.z=angle
+ if o.name.startswith('Twist'):
+  left=o.copy();c.objects.link(left);left.location.x=-10.97
 for o in assets.values():bpy.data.objects.remove(o,do_unlink=True)
 bpy.ops.object.select_all(action='DESELECT')
 for screen in bpy.data.screens:

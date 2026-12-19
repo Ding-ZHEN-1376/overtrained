@@ -49,7 +49,7 @@ func spawn():
 		o.visible=false
 		props.append(o)
 	hero.visible=false
-	for k in ["ThighL","ThighR","ShinL","ShinR","BootL","BootR"]:
+	for k in ["ThighL","ThighR","ShinL","ShinR","BootL","BootR","HemL","HemR"]:
 		hands[k]=part(viewmodel,k)
 		hands[k].hide()
 
@@ -129,6 +129,8 @@ func animate():
 			foot=knee+Vector3(0,-.416,-.022).rotated(Vector3.RIGHT,1.22*flex if train==13 else .08)/size
 		pivot(body["Thigh"+k],top,knee,1.+.32*m+.473*adipose)
 		body["Thigh"+k].scale.y*=.33/.418
+		body["Hem"+k].transform=body["Thigh"+k].transform
+		body["Hem"+k].scale*=Vector3(1.+.396*maxf(book.amount(16),book.amount(18)),1.,1.+.421*maxf(book.amount(16),book.amount(17)))
 		pivot(body["Shin"+k],knee,foot,1.+.27*m+.212*adipose)
 		body["Shin"+k].scale.y*=.33/.362
 		body["Boot"+k].position=foot
@@ -222,7 +224,7 @@ func animate():
 		engaged.move.global_basis=hero.global_basis.orthonormalized()
 	var anchored=seated or bar
 	for k in hands:
-		var leg=k.begins_with("Shin") or k.begins_with("Boot") or k.begins_with("Thigh")
+		var leg=k.begins_with("Hem") or k.begins_with("Shin") or k.begins_with("Boot") or k.begins_with("Thigh")
 		hands[k].visible=not leg or seated or train==10
 		if anchored:hands[k].global_transform=body[k].global_transform
 		if train==10 and k.begins_with("Fore"):
@@ -268,8 +270,8 @@ func update_muscles(v,pad,flex):
 		Vector3(0,-.177,-.049),Vector3(0,-.161,.043),Vector3(0,-.105,0),
 		Vector3(.109,.054,-.101),Vector3(.111,-.026,-.104),Vector3(.095,.108,.067),Vector3(.166,-.061,.054),
 		Vector3(.099,.002,.093),Vector3(.052,.157,-.106),Vector3(.122,.164,-.062),Vector3(.053,.177,.094),
-		Vector3(.098,-.045,.086),Vector3(.148,-.016,.043),Vector3(.012,-.216,-.052),
-		Vector3(.005,-.194,.05),Vector3(-.058,-.151,.001),Vector3(0,-.143,.032)]
+		Vector3(.098,-.045,.086),Vector3(.148,-.016,.043),Vector3(.007,-.263,-.049),
+		Vector3(.005,-.245,.046),Vector3(-.051,-.208,.001),Vector3(0,-.143,.032)]
 	for n in 20:
 		var gain=book.amount(n)
 		var fired=active_move>=0 and n in book.EX[active_move][1]
@@ -294,6 +296,7 @@ func update_muscles(v,pad,flex):
 			if n in [6,7,8,9,10]:
 				ob.scale*=Vector3(1.+m*.205,1.+m*.227,1.+m*.217)
 			if n in [11,12]:ob.visible=pad<.68
+			if n in [0,1,2,3,4]:ob.scale*=Vector3.ONE*(1.-pad*.177)
 			if n in [3,4]:ob.scale*=Vector3(1.+.157*m,1.,1.+.157*m)
 func camera(dt):
 	var m=size
@@ -336,6 +339,8 @@ func camera(dt):
 	if train in [0,1,3,4,5] and third and not inspect:
 		desired=aim+d*Vector3(-2.65,1.12,3.0)*m
 	if third and not inspect:
+		if freight>=0:desired=aim+d*Vector3(3.02 if sin(yaw)>0 else -3.02,.807,-1.449)*m
+		if train==17:desired=aim+d*Vector3(-1.78 if pos.x>0 else 1.78,.58,-2.51)*m
 		if train in [1,2,10,11,12,13]:
 			desired=aim+d*Vector3(-2.26,.8,-2.46)*minf(m,1.23)
 			if train==2:desired=aim+d*Vector3(-2.29,.76,1.4)*m
@@ -382,6 +387,6 @@ func camera(dt):
 	else:
 		cam.position=aim+aim.direction_to(desired)*cam_distance
 		cam.look_at(aim)
-	cam.fov=lerpf(cam.fov,(82. if fp and train in [1,10,11,12,13] else 69.)+impact*5.+(4. if walking else 0.),minf(dt*12,1.))
+	cam.fov=lerpf(cam.fov,(85. if fp and desk>=0 and freight<0 else (82. if fp and train in [1,10,11,12,13] else 69.))+impact*5.+(4. if walking else 0.),minf(dt*12,1.))
 	cam.position+=Vector3(randf_range(-1,1),randf_range(-1,1),0)*shake*m
 	cam.rotation.z+=.027*impact*(1 if combo%2==0 else -1)

@@ -2,7 +2,7 @@ extends "res://world.gd"
 const WORK={0:"哑铃弯举",1:"杠铃深蹲",2:"重拳沙袋",10:"杠铃硬拉",11:"高位下拉",12:"坐姿推胸",13:"坐姿腿屈伸",17:"药球转体"}
 const Plan=preload("res://plan.gd")
 var book=Plan.new()
-const STOPS=[Vector3(-7.36,0,-5.08),Vector3(7.36,0,-5.08),Vector3(6.78,0,-15.13),Vector3(-6.78,0,-15.13)]
+const STOPS=[Vector3(-7.36,0,-4.431),Vector3(7.36,0,-4.431),Vector3(5.98,0,-15.13),Vector3(-5.98,0,-15.13)]
 const SERVICES=["食堂","药店","东货站","西货站"]
 var facilities=[]
 var cargo=[]
@@ -26,7 +26,7 @@ func market_build():
 		var a=STOPS[j]
 		var side_sign=signf(a.x)
 		var col=[HEAT,AQUA,"ffba3d","ffba3d"][j]
-		var spot=node(town,Vector3(a.x,.14,-7.33) if j<2 else Vector3(a.x+side_sign*1.95,.1,-14.67))
+		var spot=node(town,Vector3(a.x,.14,-7.33) if j<2 else Vector3(a.x+side_sign*2.75,.1,-14.67))
 		facilities.append(spot)
 		if j<2:
 			unit(spot,["Diner","Pharmacy"][j])
@@ -85,8 +85,8 @@ func market_build():
 func nearest_desk(p):
 	for j in 4:
 		var d=p-STOPS[j]
-		if j<2 and absf(d.x)<2.66 and p.z< -4.62 and p.z> -7.24:return j
-		if j>=2 and Vector2(d.x,d.z).length()<2.14:return j
+		if j<2 and absf(d.x)<2.66 and p.z< -4.06 and p.z> -7.24:return j
+		if j>=2 and Vector2(d.x,d.z).length()<2.01:return j
 	return -1
 var hardware={}
 var stations=[]
@@ -218,7 +218,7 @@ func club_build():
 		placard(5.14*s,.53,"03   背部与腿   /   PULL" if s<0 else "04   胸肩与腿   /   PUSH",AQUA)
 		placard(5.14*s,-4.91,"05   深蹲区   /   SQUAT",HEAT)
 		setup_station(0,s*2.862,6.47,0)
-		setup_station(0,s*8.24,-3.17,0)
+		setup_station(0,s*8.24,-2.34,0)
 		setup_station(10,s*7.025,6.47,1 if s<0 else 2)
 		setup_station(2,s*10.76,6.19,0)
 		setup_station(1,s*3.93,-3.28,2 if s<0 else 1)
