@@ -33,7 +33,7 @@ def place(k,x,z,a=0):
  o.rotation_euler.z=a
 for i in [-1,1]:
  for z in [-16,-28,-37,-69,-89,-142,22]:
-  x=12.56 if z>-49 else (8.4 if z>-108 else 6)
+  x=19.06 if z==22 and i==1 else 12.56 if z>-49 else (8.4 if z>-108 else 6)
   if z in [-69,-89,-142]:continue
   if z in [-37,-28]:continue
   place('bench',i*x,z,math.pi*.5*i)
@@ -55,8 +55,10 @@ for i in [-1,1]:
   place('bench',-140.28,z,math.pi*.5)
   place('trash_A',-140.45,z+1.6)
   place('streetlight',-138.7,z,math.pi*.5)
- for x,z in [(32,-122),(65,-135),(91,-117),(119,-117),(45,-17),(71,-37),(97,-8),(94,11),(106,16),(117,23)]:
+ for x,z in [(32,-122),(65,-135),(91,-117),(119,-117),(45,-17),(71,-33),(101,-16),(97,19),(106,16),(117,16)]:
   if i<0 and z<-113:continue
+  if x==71 and i==1:z=-27.8
+  if x==97 and i<0:z=15.98
   place('bench',i*x,z)
   place('bush',i*(x-1.91),z)
   place('trash_A',i*(x+1.73),z-.18)
@@ -66,7 +68,7 @@ for i in [-1,1]:
  place('trash_A',i*12.45,-18.88)
  place('bush',i*13.2,-26.2)
  place('car_police',i*45,28)
-for x,z in [(-130,-32),(-130,15),(-62,17),(-132,-68),(85,-11),(69,24),(-81,-37),(-34,-40)]:
+for x,z in [(-130,-32),(-130,15),(-62,17),(-126,-68),(85,-4),(69,24),(-89,-37),(-34,-35.7)]:
  place('dumpster',x,z)
 for x,z in [(-115,-101),(-79,-102),(89,-97),(112,-104),(-24,-91),(23,-90),(77,-24)]:
  place('streetlight',x,z,0)

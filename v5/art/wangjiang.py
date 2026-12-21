@@ -5,6 +5,7 @@ Game (x,y,z) in m -> Blender (x,-z,y). Each liftable prop has its own origin.
 import sys,pathlib,json
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
 from wangjiang_parts import *
+shopfronts()
 from math import hypot,atan2,sqrt,tau
 W='F6F3E7'; S='CFD6D9'; STEEL='607C8A'; STONE='C4BAAC'; SNOW='FFFDFA'
 NAVY='142D46'; ASPH='3D4B60'; AQUA='1DAEC1'; G='6CAE56'; PINK='FF91A1'
@@ -130,7 +131,8 @@ stamp([(16,-188),(16,-56)],8.6)
 stamp([(-135,42),(159,42)],10.)
 stamp([(47,42),(118,-56),(141,-82),(145,-105),(144,-188)],9.)
 stamp([(0,-56),(0,-18.13)],11.55,'main')
-stamp([(-67,-31),(40,-31)],7.17)
+stamp([(-60,-31),(52,-31)],7.17)
+stamp([(-67.34,-31),(-59.79,-31)],6.98,'street',False)
 stamp([(-102,-106),(-102,-56)],6.5)
 stamp([(86,-56),(77,-31),(49,-31)],6.5)
 stamp([(-134,-180),(143,-180)],7.8)
@@ -580,6 +582,11 @@ sedan('FDFBEB',False,True)
 place('ParkedAmb',-86.42,-70.93)
 for i,(x,z,a) in enumerate([(-9.42,-46.64,0.),(8.255,-21.24,-pi/2),(-41.6,28,pi/2),(35.89,28,pi/2),(-92,28,pi/2),(103,-70,.12),(-94,-90,pi/2),(-122,-78,pi/2),(-66,-25.714,.063),(107,28,-pi/2),(54,-123,pi/2),(34,-133,pi/2),(85,-36,pi),(16.1,15,-pi/2),(124,-20,pi),(101,-163,0),(71,-11,pi/2),(-113,-166,pi/2)]):
  if i in [15,17]:continue
+ if i==4:x=-99
+ if i==6:z=-94.
+ if i==7:x=-125
+ if i==8:x=-61.3;z=-24.273
+ if i==12:z=-16.
  sedan(['2867B3','F6902A','FDF7EA','7E889E','E95144','309B9F'][i%6])
  place('ParkedW_2' if i==0 else 'ParkedE_2' if i==1 else 'ParkedCar%02d'%i,x,z,a)
 # Bus shelter, modern lightbox, bicycle parking & scooters
@@ -646,6 +653,13 @@ def plant(i):
     D(u,y-.419,v,.258,2.974,cols[k%3],1.72,6)
 trees=[];lib={}
 def tree(x,z,i=None,size=1):
+ if z==-47.22:
+  if x in [-29,60,72,78,51]:z=-35.8
+  if x in [-22,22]:x=26.9*(1 if x>0 else -1)
+ if x in (127,142) and z==35.3:z=24.73
+ if x==56 and z==-39:z=-35.2
+ if x==-127 and z==26:x=-128.22
+ if x==-86 and z==-33:x=-88.6
  if any(hypot(x-v[0],z-v[1])<3.33 for v in trees):return
  if i is None:i=R.choice([0,1,2,0,2])
  n='Tree%03d'%len(trees);sc=size*R.uniform(.84,1.05)
@@ -676,6 +690,7 @@ for i in range(6):
  tree(105+31.1*cos(ang),-143+27.7*sin(ang),4,1.02)
 # Inland furniture / background. Never block the striped paths.
 for i,(x,z) in enumerate([(x,z) for x in [-118,-72,-23,23,73,112] for z in [-49.03,-62.98]]+[(x,z) for x in [-12.3,12.3] for z in [-36,-82,-103,13]]+[(x,-114) for x in (26,65,83,120)]+[(-143,z) for z in (-120,-50,21)]):
+ if x==-143 and z==-120:z=-125.6
  s=1 if z<-56 else -1
  D(0,3.465,0,.119,6.94,STEEL,.642)
  D(0,.376,0,.192,.752,NAVY,.723)
@@ -684,6 +699,183 @@ for i,(x,z) in enumerate([(x,z) for x in [-118,-72,-23,23,73,112] for z in [-49.
  B(.361,4.695,0,.553,1.505,.076,'06B5AC' if i%2 else 'EC6936')
  B(.361,5.287,0,.526,.085,.144,W)
  nm='Lamp%02d'%i;place(nm,x,z);solid(nm,x,3.37,z,.347,6.74,.347)
+# Raised verges, promenades and pocket gardens: shallow inlaid pavers are
+# walkable. Solid elements (walls, kiosks, ping-pong tables) are registered.
+def lawn(x,z,w,d,color='84B764',rnd=1.14):
+ r=min(w*.317,d*.317,rnd)
+ prism(rounded(w,d,r,3,x,z),-.091,.146,'9AAB93')
+ prism(rounded(w-.18,d-.18,r*.912,3,x,z),.056,.016,color)
+ if w*d>14:block(x,z,w,d,'lawn')
+def hedge(x,z,w,d):
+ col=R.choice(['A7C950','79A738','69A655'])
+ B(x,.177,z,w,.273,d,'427749')
+ B(x,.348,z,w-.123,.157,d-.106,col)
+def tile(x,z,w,d):
+ B(x,.021,z,w,.051,d,'CEBFA8')
+ for i in range(int(w/1.7)):B(x-w/2+i*1.7,.047,z,.019,.012,d,'A8AAA1')
+ for i in range(int(d/2)):B(x,.046,z-d/2+i*2,w,.012,.018,'A8AAA1')
+# Gardens flanking the eastbound diagonal and apartment yards.
+for row in [(-114,-42,25,5),(-94,-35,10,18),(-90,-25,5.7,14),(-105,-10,4,13),(-101,-40,4,8),(-106,-3,16,10),(-119,-13,10,7),(-124,3,8,7),(-74,-9,16,8),(-64,-12,7,14),(-61,-23,5,6),(-69,-42,10,5),(-96,22,5,15),(-103,26,5,16),(-61,25,6,19),(-111,34,23,3.9),(-70,33,20,4),(-33,-17,13,3.8),(-29,0,16,5),(-38,16,7,18),(-38,-39,20,5),(-33,-22,18,5),(-22,32,17,5),(-13,22,6,13),(-2,32,16,5),(18,27,5.5,16),(23,-11,7,7),(32,-15,16,3.8),(32,16,17,3.22),(44,5,4,23),(60,-8,17,9),(55,-18,20,5),(57,-38,21,9),(78,-40,6,9),(98,-17,7,17),(109,-23,14,7),(117,-15,21,4),(113,15,9,6),(93,7,4,12),(144,24,5.3,17),(94,34,26,4.7),(126,34,8,4),(70,26,6.,11),(35,-40.,18,6),(120,-35,7,12),(122,-3,6,14),(127,3,12,3),(60,15,8,4)]:
+ lawn(*row)
+for x in [-95,-65,-40,34,68,111]:
+ tile(x,-35.96,9,1.82)
+for x,z in [(-62,-12),(-75,-10),(-92,-35),(-114,-42),(-117,-13),(-124,3),(-73,33),(-111,34),(-37,16),(-38,-39),(-31,-17),(73,-40),(35,-40),(53,-38),(94,34),(111,-23),(138,34),(118,-15),(118,-3),(23,-11)]:
+ hedge(x,z,4.68,1.33)
+# Public campus, park walk and the east bank.
+for row in [(-111,-65.1,19,2.72),(-108,-95.4,22,3.31),(-124,-84,4.6,17),(-101,-83,3,21),(-97,-144,9,6),(-76,-146,8,6),(-46,-143,22,3.16),(-33,-118,6.3,2.7),(-60,-174,38,2.027),(-26,-132,4,27),(-24,-166,4,18),(29,-122,3,15),(60,-121,4,16),(45,-161,31,2.8),(28,-167,8,8),(55,-167,19,5),(112,-93,24,6),(104,-80,6,11),(117,-71,21,4),(36,-89,5,20),(28,-73,10,5),(30,-94,10,4),(-24,-79,3,23),(-45,-81,4,23),(-39,-68,9,3),(9,-82,4,27),(-9,-82,4,27),(-1,-98,17,3),(0,-146,18,5),(-113,-112,18,2.57),(-88,-112,15,2.62),(30,-114,13,2.68),(53,-114,16,2.68),(119,-114,13,2.661),(78,-114,15,2.66)]:
+ if row[0] in [-97,-101,-76]:continue
+ lawn(*row,color='75B268')
+for x in [-120,-111,-62,-40,29,57,72,92,117]:
+ if x in [-62,72,92,117,57]:continue
+ hedge(x,-65,5.6,1.14)
+tile(-34,-76,14,13)
+tile(0,-83,12,18)
+tile(0,-141,20,5)
+tile(109,-75,5,14)
+tile(-128,-141,2.6,46)
+# A double-line jogging trail and its kilometre marks.
+seg((-143.02,-183),(-143.02,47),2.64,.041,'BF5941',.048)
+for s in [-1,1]:B(-143.02+1.16*s,.083,-68,.118,.028,230,W)
+for z in range(-178,45,7):
+ for s in [-1,1]:B(-143.02+.192*s,.093,z,.107,.028,.81,W,.58*s)
+for i in range(28):
+ B(-140,.153,-186+i*8.5,.78,.209,3.15,gray)
+ hedge(-140,-186+i*8.5,.79,2.86)
+# Field lights, a perforated school fence and stands.
+for x in [-125,-82]:
+ for z in [-169,-119]:
+  D(x,6.419,z,.123,12.81,STEEL,.724,9)
+  B(x,12.81,z,2.89,1.47,.177,gray)
+  for j in range(5):
+   for k in [-1,1]:B(x+(j-2)*.57,12.804+k*.32,z+.101,.503,.532,.129,W)
+  solid('TownParks',x,6.4,z,.281,12.8,.281)
+for k in range(19):
+ x=-127+k*3.36
+ B(x,1.42,-112,.119,2.79,.144,'449789')
+ if k<18:
+  for y in [.39,1.38,2.66]:B(x+1.692,y,-112,3.39,.066,.079,'539A89')
+  for j in range(5):B(x+.56*(j+1),1.511,-112,.036,2.223,.036,'519278')
+solid('TownParks',-96.7,1.37,-112,60.5,2.74,.2)
+# Walking loops, wavelet glints and the small planted island.
+for x,z in [(74,-140),(72,-150),(100,-171),(119,-172),(136,-149),(128,-162),(128,-126),(132,-119)]:
+ lawn(x,z,5,4,'80AC55')
+for s in [1,2,3]:
+ path(lakeside(29.21+.285*s,25.25+.273*s),.053,.164,'BF9E6B',.038,True)
+for i in range(0,360,8):
+ a=i*pi/180
+ if abs(i-90)<15:continue
+ u=lx+34*cos(a)*(1+.046*sin(3*a));v=lz+30*sin(a)
+ if v< -175.1 or u>138:continue
+ D(u,-.01,v,2.32,.221,'7FAF58',.98,9)
+ for j in range(3):
+  x=u+1.323*cos(j*2.1);z=v+1.426*sin(j*2.1)
+  D(x,.391,z,.771,.564,R.choice(LEAF),.78,8)
+  D(x,.785,z,.39,.34,R.choice(['FFE58F',PINK,'FF795B']),.67,6)
+for k in range(5):
+ x=lx+3.77*cos(k*tau/5)
+ z=lz+3.77*sin(k*tau/5)
+ D(x,2.21,z,.31,3.12,CANE,.77)
+ for i in range(8):
+  a=tau*i/8
+  D(x+1.68*cos(a),3.456,z+1.68*sin(a),.471,3.734,R.choice(['569D43','8AB449','6D9947']),1.26,7)
+ D(x,5.43,z,2.104,2.16,'6CAC4F',.44,9)
+# Pedestrian approach lights and tree grates. Every grate stays after uprooting its tree.
+for x,z,_ in trees:
+ if abs(z+144)<32 and x>66:continue
+ D(x,.078,z,.69,.079,'879497',1,8)
+ D(x,.131,z,.561,.039,'89684B',1,8)
+for z in [-15.26,-37.7,-25.6]:
+ for s in [-1,1]:B(11.7*s,.053,z,2.947,.027,.29,'E4BD59')
+batch('TownParks')
+# Apartment courtyards: roofed covered entrance, cycle storage, lawn approach.
+for n,(x,z) in enumerate([(-65,-35.77),(-65,-26.23),(101,14)]):
+ B(x,1.101,z,.44,2.202,.476,'685D50')
+ D(x,2.486,z,.221,.74,W,1)
+ B(x,2.942,z,.881,.145,.77,'625549')
+ hedge(x-2.1,z,3.79,.954)
+ solid('Estate',x,1.45,z,.44,2.9,.51)
+for i in range(4):
+ x=-75+i*1.21
+ B(x,1.017,-41.47,1.181,2.034,.661,'157D88')
+ for j in range(3):B(x,.384+.633*j,-41.094,1.04,.591,.121,'39AEB8')
+B(-73.17,2.263,-41.471,5.1,.56,.764,'146275')
+sign('Estate',-73.18,2.262,-41.021,'梧 桐 里   快 递 柜',.435)
+solid('Estate',-73.17,1.13,-41.47,5.07,2.3,.78)
+batch('Estate')
+# Street stalls, sunscreen umbrellas and storefronts to break up broad pavements.
+def booth(color):
+ B(0,.473,0,3.58,.945,1.76,WOOD)
+ for x in (-1.59,1.59):
+  for z in (-.721,.721):B(x,1.67,z,.068,2.41,.078,STEEL)
+ for j in range(10):
+  col=color if j%2 else W
+  B(-1.806+j*.403,2.811,0,.406,.149,2.821,col)
+  B(-1.806+j*.403,2.638,1.322,.406,.261,.166,col)
+  B(-1.806+j*.403,2.638,-1.322,.406,.261,.166,col)
+ B(0,1.021,0,3.742,.198,1.901,'EDD1AD')
+ for j in range(4):
+  x=-1.345+j*.89
+  B(x,1.163,0,.872,.162,1.522,'DFA46D')
+  for k in range(5):D(x+R.uniform(-.206,.206),1.337,k*.243-.49,.146,.252,[SUN,'E94925','B7D442','ED995D'][j])
+for i,(x,z,a) in enumerate([(28,-37.8,0),(33,-37.8,0),(38,-37.8,0),(-40,-19.,.15),(-45.63,-19.,.15),(40,-67.,-.2),(98,-66.,.2)]):
+ nm='Kiosk%02d'%i
+ booth([orange,AQUA,SUN,'2785BF','EC7342'][i%5])
+ place(nm,x,z,a);solid(nm,x,1.14,z,3.76,2.28,1.954)
+def retail(w,hue,word,n):
+ wing(w,9,2,'DFD0B6',S,2)
+ awning(-w/4,4.944,w*.42,hue)
+ awning(w/4,4.944,w*.42,hue)
+ for j in [-1,1]:doors(j*w/4,4.815,w*.32,NAVY)
+ B(0,4.82,4.798,w,1.651,.476,hue)
+ sign(n,0,4.806,5.11,word,1.035)
+for i,(x,z,w,c,title) in enumerate([(-36,-42.77,15,'287CAF','飞 轮 车 铺'),(54,-43.,16,'1A8271','江 畔 鲜 生'),(75,-43,16,'BE4855','麦 香 烘 焙'),(84,-12,16,'2A649B','小 镇 便 利 店'),(99,-26,13,'317985','桥 北 眼 镜'),(30,-88.,15,'C07637','黄 金 牛 肉 面'),(110,-84.,12,'207386','时 光 影 院'),(92,-162,12,'146B91','湖 畔 书 社')]):
+ if i in [4,5,7]:continue
+ nm='BlockRetail%d'%i
+ retail(w,c,title,nm)
+ register(nm,x,z,w,10.,7.11,title.replace(' ',''),'store')
+# Small recreational court kiosks, wayfinding and a civic trophy art installation.
+for n,(x,z,a) in enumerate([(-37,-89,0),(-37,-94,0),(41,-16,.13),(28,-23,-.12),(-108,1,0)]):
+ B(0,.795,0,2.772,.106,1.56,'22639D')
+ B(0,.863,0,2.765,.029,.049,W)
+ B(0,.949,0,.052,.29,1.584,W)
+ for s in [-1,1]:
+  B(s*1.16,.399,0,.097,.786,1.28,STEEL)
+  B(0,.849,s*.762,2.75,.041,.056,W)
+ nm='Table%d'%n
+ place(nm,x,z,a);solid(nm,x,.455,z,2.76,.91,1.56)
+for n,(x,z,a,word,word2) in enumerate([(-6.543,-26.525,0,'梧桐里  ←','医院  ↑'),(6.542,-35.,0,'学校  ↖','商场  ↗'),(-23.111,-62.,pi/2,'新湖中学  ↑','门诊  →'),(23.16,-62.,-pi/2,'湖滨  ↑','政府  ←'),(42,-113.16,0,'镇政府  ↑','湖滨公园  →'),(-30,-112.25,0,'新湖中学  ↑','江岸  ←')]):
+ nm='Post%d'%n
+ D(0,1.678,0,.079,3.41,NAVY,1,8)
+ for k,wording in enumerate([word,word2]):
+  B(0,3.105-k*.616,0,2.722,.604,.154,W)
+  B(0,3.105-k*.616,.086,2.673,.532,.047,'157292' if k==0 else '26815D')
+  sign(nm,0,3.106-k*.616,.132,wording,.368)
+  B(0,3.105-k*.616,-.086,2.673,.532,.047,'157292' if k==0 else '26815D')
+  sign(nm,0,3.106-k*.616,-.132,['望 江 镇','健身房  ↑'][k] if n<2 else ['江滨步道','主干道  →'][k],.368,W,pi)
+ place(nm,x,z,a);solid(nm,x,1.7,z,.21,3.42,.21)
+# Skyline green belt: deeper, varied background beyond roads and roofline.
+for i in range(67):
+ x=-144+i*4.84
+ for z in [-193.,56.86]:
+  a=R.uniform(1.9,4.11);h=R.uniform(4.23,8.8)
+  D(x,h*.47,z,a,h,R.choice(LEAF),.56,7)
+  D(x,h*.93,z,a*.671,h*.43,R.choice(LEAF),.137,8)
+for j in range(34):
+ x=-140+j*9.78
+ for z in [-206,73]:
+  w=R.uniform(7.4,13.3);h=R.uniform(6.7,22)
+  B(x,h*.5,z,w,h,12,R.choice(['B4C2C1','C7BCAB','AEAFA2','6F8FA1']))
+  for k in range(int(h/3.2)):B(x,2.1+3.222*k,z,w+.302,1.42,12.31,'527789')
+for j in range(29):
+ z=-187+j*8.312
+ for x in [-191,160]:
+  D(x,2.8,z,5.16,9.31,'428565',.463,7)
+  D(x,8.3,z,3.97,4.78,'669853',.132,8)
+B(30,-.68,0,350,.771,700,'708A60')
+B(16,-.74,0,341,.422,838,'7F9C67')
+B(198,-.674,-46,97,.762,389,'659966')
+B(-238,-.81,-44,104,.971,570,'72955C')
+batch('GreenBelt')
 # Skyline cutouts and moving-cloud backdrops beyond reachable city.
 for j in range(90):
  a=j*tau/90

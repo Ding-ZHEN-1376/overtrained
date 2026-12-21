@@ -55,82 +55,174 @@ func button(x,y,w,h,word,c=L,s=18):
 		panel(x+2,y+2,w-4,h-4,"133258",9)
 		panel(x,y,8,h,c,4)
 	txt(x+w*.5,y+h*.5+s*.36,word,s,NAVY if hot else W,true)
+# All pause hit targets share the same layout as their visible buttons.
+var test_open=false
+var volume_hold=false
+var menu_mouse=Vector2(-100,-100)
+const PAUSE_X=447
+const PAUSE_W=386
+const SETTINGS_BAR=Rect2(369,155,260,44)
+const BACK_BUTTON=Rect2(488,578,304,52)
+const TEST_BUTTON=Rect2(1133,634,112,42)
+func pause_item(i):
+	return Rect2(PAUSE_X-i*4+8,200+i*72,PAUSE_W,58)
+func test_item(i):
+	return Rect2(372+(i%2)*280,238+(i/2)*84,256,64)
 func button_at(p):
-	if within(p,845,112,57,43):return 15
-	if help_open:return 15
-	if within(p,912,112,132,43):return 13
-	if g.state=="town" and g.freight<0 and within(p,794,529,246,48):return 14
-	for i in 8:
-		if within(p,240+i%2*257,219+floori(i/2.)*76,242,61):return i
-	if g.state=="town" and g.freight<0:
+	if help_open:
+		if within(p,245,153,114,48):return 20
+		if SETTINGS_BAR.has_point(p):return 21
+		if within(p,752,153,278,48):return 22
+		if BACK_BUTTON.has_point(p):return 5
+	elif test_open:
+		if BACK_BUTTON.has_point(p):return 5
+		for i in 6:
+			if test_item(i).has_point(p):return 10+i
+	else:
+		if TEST_BUTTON.has_point(p):return 6
 		for i in 5:
-			if within(p,794,183+i*70,246,56):return 8+i
+			if pause_item(i).has_point(p):return i
 	return -1
+func pause_close_panel():
+	test_open=false
+	help_open=false
+	volume_hold=false
+	menu_mouse=Vector2(-100,-100)
+func level_at(p):
+	return clampi(ceili((p.x-SETTINGS_BAR.position.x)/26.),0,10)
+func pause_card(x,y,w,h):
+	panel(x-5,y+5,w+10,h+8,"020816",32)
+	panel(x-3,y-3,w+6,h+6,SKY,32)
+	panel(x,y,w,h,"081934",32)
+	dots(x+w-211,y+9,21,9,9,"113861")
+	for i in 3:panel(x+w-116+i*27,y,43,64,L,28)
+func pause_return():
+	var r=BACK_BUTTON
+	button(r.position.x,r.position.y,r.size.x,r.size.y,"返回菜单",A,20)
+func test_navigation():
+	pause_card(292,118,696,543)
+	ink(368,193,"测试导航",37,W)
+	for i in 6:
+		var r=test_item(i)
+		var x=r.position.x
+		var y=r.position.y
+		var enabled=g.state=="town" and (g.freight<0 or i>=4)
+		var c=[A,WARM,A,WARM,L,SKY][i]
+		var hot=enabled and r.has_point(menu_mouse)
+		panel(x,y+5,256,64,"020816")
+		panel(x,y,256,64,c if hot else "14355c" if enabled else M)
+		symbol(["pair","food","lab","box","path","map"][i],x+42,y+32,31,NAVY if hot else c if enabled else B,NAVY if hot else W)
+		var label=["前往哑铃架","去食堂","去药店","街上接活","自动引路" if g.freight>=0 else "主线引路","小镇地图"][i]
+		txt(x+141,y+39,label,20,NAVY if hot else W if enabled else B,true)
+	if g.state!="town":txt(640,532,"回到小镇后可用",17,B,true)
+	elif g.freight>=0:txt(640,532,"配送途中，跟随当前订单引路",17,WARM,true)
+	else:txt(640,532,"选择地点自动引路，移动即可中断",17,B,true)
+	pause_return()
 func close_x():
 	panel(1168,39,66,47,L if over(1168,39,66,47) else M)
 	txt(1201,73,"×",30,NAVY if over(1168,39,66,47) else W,true)
 func draw_pause():
-	rect(0,0,1280,720,"030c1acb")
-	panel(185,95,910,530,NAVY,24)
-	panel(202,95,880,6,L,2)
-	dots(725,101,26,7,5,"164466")
-	ink(240,159,"我好像练过头了",39,L)
-	txt(243,194,"第 %02d 轮    ·    %d 次训练    ·    %s"%[g.lap+1,g.total,"存档写入失败" if g.save_fail else "已自动存档"],16,B)
-	button(845,112,57,43,"?" if not help_open else "×",A,23)
+	rect(0,0,1280,720,"020d20aa")
 	if help_open:
 		manual()
 		return
-	var items=["继续游戏","切换视角","正面展示","自动引路","前往哑铃架","声音   "+("关" if g.mute else "开"),"确认重新开始" if g.confirm>0 else ("登月强化" if g.passed else "重新开始"),"全屏 / 窗口"]
-	for i in 8:button(240+i%2*257,219+floori(i/2.)*76,242,61,items[i],O if i==6 else L)
-	if g.state=="town" and g.freight<0:
-		txt(800,149,"快速导航",19,A)
-		button(794,529,246,48,"举重地图   /   Tab",A,17)
-		for i in 5:
-			button(794,183+i*70,246,56,["体型档案   /   B","训练图鉴   /   T","前往食堂","前往药店","去街上接活"][i],[A,L,WARM,A,WARM][i])
-	elif g.freight>=0:txt(827,275,"交货后可用导航",19,WARM)
-	button(912,112,132,43,"保存退出",O,16)
-	rect(244,535,500,2,M)
-	txt(506,566,"本轮用餐 %d 次      ·      搬运 %d 趟      ·      购买强化 %d 次"%[g.book.meals,g.book.jobs,g.book.purchases],17,A,true)
-	txt(640,601,"举车    ·    力量 56     +     吃饭 1 次     +     交货 1 次" if not g.lap else "永久强化     力量收益 +%d%%    /    训练耗时 −%d%%"%[g.power_rank*20,g.speed_rank*12],16,B,true)
+	if test_open:
+		test_navigation()
+		return
+	pause_card(384,81,512,537)
+	symbol("pause",496,141,39,L)
+	ink(536,157,"游戏暂停",40,W)
+	for i in 5:
+		var row=pause_item(i)
+		var x=row.position.x
+		var y=row.position.y
+		var enabled=i!=1 or g.state=="town"
+		var hot=enabled and row.has_point(menu_mouse)
+		var confirm=i==3 and g.confirm>0.
+		var c=O if confirm else L if i==0 else A
+		var light=hot or i==0 or confirm
+		var fg=NAVY if light else W if enabled else B
+		panel(x-2,y-2,390,66,"040c1f")
+		panel(x,y,386,58,W if hot and i==0 else c if light else "274f77")
+		if not light:panel(x+2,y+2,382,54,"133155" if enabled else SLATE)
+		symbol(["play","book","tune","restart","exit"][i],x+51,y+29,28,fg if light else c if enabled else B,fg)
+		var label=["继续游戏","训练手册","游戏设置","重新开始","保存退出"][i]
+		if confirm:label="再点确认重开"
+		txt(x+195,y+37,label,22,fg,true)
+		if hot:symbol("arrow",x+332,y+29,24,NAVY)
+		if confirm:rect(x+10,y+53,364*clampf(g.confirm/3.,0.,1.),4,NAVY)
+	if g.save_fail:txt(640,589,"保存失败，请检查存档目录",16,RED,true)
+	elif g.confirm>0.:
+		txt(640,589,"选择强化后开始新一轮" if g.passed else "本轮进度将清空，永久强化保留",16,WARM,true)
+	else:
+		symbol("check",579,580,17,A)
+		txt(652,586,"已自动保存",16,B,true)
+	var p=TEST_BUTTON.position
+	var hi=TEST_BUTTON.has_point(get_local_mouse_position())
+	panel(p.x,p.y,112,42,A if hi else NAVY)
+	symbol("pin",p.x+30,p.y+21,20,NAVY if hi else A)
+	txt(p.x+70,p.y+27,"测试",17,NAVY if hi else W,true)
+func handbook_tab(p):
+	for i in 2:
+		if within(p,558+i*230,46,222,59):return ["body","guide"][i]
+	return ""
+func handbook():
+	ink(54,85,"训练手册",37,W)
+	for i in 2:
+		var x=558+i*230
+		var on=g.page==["body","guide"][i]
+		var hot=over(x,46,222,59)
+		var fg=NAVY if on else L if hot else W
+		panel(x-2,46,226,65,"020917")
+		panel(x,46,222,59,L if on else "1e5278" if hot else "12365a")
+		symbol(["strength","book"][i],x+40,76,29,fg,NAVY if on else A)
+		txt(x+108,83,["体型档案","训练图鉴"][i],19,fg,true)
+		panel(x+165,58,36,35,NAVY if on else M,5)
+		txt(x+183,82,["B","T"][i],17,L if on else A,true)
+	close_x()
 func body_row(p):
 	for i in 20:
 		if within(p,542+335*(i/10),160+(i%10)*39,312,36):return i
 	return -1
 func dossier():
-	var bk=g.book
+	var bk=g.fresh if g.baseline else g.book
 	if g.page=="intro":
 		cover()
 		return
-	rect(0,0,1280,11,L)
-	panel(481,11,866,709,"081429f9",72)
-	panel(40,52,215,39,L)
-	txt(146,79,"BULK CLUB    /    4.1",16,NAVY,true)
-	ink(43,129,nickname(),25,W)
-	close_x()
-	ink(560,87,"体型档案",34,W)
-	txt(758,86,"%.1f kg   /   体脂 %.1f%%   /   脂肪 %.1f kg"%[bk.mass(),bk.fat_percent(),bk.fat],19,A)
-	txt(559,129,"容量 %d     载重 %d kg     户外 %.2f m"%[bk.ceiling(),bk.mass_limit(),bk.HEIGHTS[bk.tall]],17,B)
+	rect(0,0,1280,9,L)
+	panel(481,9,865,711,"081429fc",72)
+	dots(1012,14,28,9,8,"113153")
+	handbook()
+	panel(45,101,172,33,L,7)
+	txt(130,124,"第一天" if g.baseline else nickname(),15,NAVY,true)
+	var info=[[548,"scale","%.1f kg"%bk.mass()],[681,"drop","体脂 %.1f%%"%bk.fat_percent()],[829,"strength","力量 %d"%(0 if g.baseline else g.power)],[1004,"height","户外 %.2f m"%bk.HEIGHTS[bk.tall]]]
+	for row in info:
+		symbol(row[1],row[0]+14,131,23,A,W)
+		txt(row[0]+34,137,row[2],16,W)
 	for i in 20:
 		var x=542+335*(i/10)
 		var y=160+i%10*39
 		var lv=bk.levels[i]
 		var c=[A,A,A,L,L,L,WARM,WARM,A,A,A,O,O,O,L,L,L,L,L,L][i]
-		var hot=over(x,y,312,36)
-		panel(x,y,312,35,M if hot else SLATE,4)
+		var hot=within(menu_mouse,x,y,312,36)
+		panel(x,y,312,35,"23537a" if hot else SLATE,4)
 		txt(x+13,y+24,bk.GROUPS[i],16,W)
 		rect(x+111,y+14,113,7,NAVY)
-		rect(x+111,y+14,113*minf(1.,lv/bk.ceiling()),7,c)
+		if lv>0:rect(x+111,y+14,113*minf(1.,lv/bk.ceiling()),7,c)
 		txt(x+265,y+24,"%.1f"%lv,15,c if lv>0 else B,true)
-		if hot:txt(x+291,y+24,"›",21,W)
-	var n=body_row(get_local_mouse_position())
+		if hot and g.freight<0:symbol("arrow",x+294,y+18,15,L)
+	var n=body_row(menu_mouse)
 	var rec=bk.recommend() if n<0 else bk.for_group(n)
-	txt(553,591,("推荐   " if n<0 else "")+bk.EX[rec][0]+"    /    "+bk.names(bk.EX[rec][1]),18,L)
-	button(545,615,295,62,"前往推荐器械")
+	symbol("path",565,582,22,L)
+	var hint="点肌群找器械" if n<0 else bk.GROUPS[n]+"   →   "+bk.EX[rec][0]
+	txt(590,588,hint if g.freight<0 else "送达后可引路",18,L)
+	txt(945,588,"围度上限 %d    脂肪 %.1f kg"%[bk.ceiling(),bk.fat],16,B)
+	if g.freight<0:button(545,615,295,62,"推荐    "+bk.EX[g.book.recommend()][0]+"   →")
 	button(871,615,309,62,"返回游戏",A)
-	button(61,626,178,50,"拖动旋转 / 转身",A,16)
-	button(261,626,184,50,"返回当前体型" if g.baseline else "对比开局体型",L,16)
+	button(61,626,178,50,"转身  /  拖动旋转",A,16)
+	button(261,626,184,50,"回到当前体型" if g.baseline else "对比开局体型",L,16)
 	panel(63,553,366,47,D)
-	txt(244,584,"第一天    ·    138 kg    /    体脂 42.8%" if g.baseline else "已减脂 %.1f kg     /     增肌 %.1f kg"%[59.-bk.fat,bk.mass()-79.-bk.fat],17,L,true)
+	txt(244,584,"开局    138 kg    /    体脂 42.8%" if g.baseline else "已减脂 %.1f kg     /     增肌 %.1f kg"%[59.-bk.fat,bk.mass()-79.-bk.fat],17,L,true)
 func anatomy(x,y,sc,idx):
 	var ex=g.book.EX[idx]
 	draw_set_transform(Vector2(x,y),0,Vector2.ONE*sc)
@@ -159,28 +251,63 @@ func guide_pick(p):
 	for i in 16:
 		if within(p,99+i%2*299,163+(i/2)*57,285,50):return g.book.ROUTINES[i] if i<15 else g.book.recommend()
 	return -1
+func guide_load(idx):
+	var bk=g.book
+	if idx in bk.BENCH or idx in bk.FREE:
+		return "单手 %d kg"%bk.PAIRS[bk.fitting_pair(idx,g.power)]
+	if idx in bk.ADJUSTABLE:
+		# Use the same grade calculation and plate / selector increments as the gym.
+		for st in g.iron.machines:
+			if st.k!=idx:continue
+			var kg=st.max_kg
+			while kg>st.increment and bk.effort(idx,kg,g.power).grade>0:kg-=st.increment
+			return "配重 %d kg"%kg
+	return ""
 func guide_view():
-	mask("训练图鉴","选动作  →  引路")
-	var idx=guide_pick(get_local_mouse_position())
+	rect(0,0,1280,720,"04152afb")
+	rect(0,0,1280,9,L)
+	dots(47,15,52,12,8,"10365a")
+	handbook()
+	txt(106,144,"点动作找器械" if g.freight<0 else "送达后可引路",17,A)
+	var idx=guide_pick(menu_mouse)
+	var show_recommendation=idx<0
 	if idx<0:idx=g.book.recommend()
 	for i in 16:
 		var n=g.book.ROUTINES[i] if i<15 else g.book.recommend()
-		button(99+i%2*299,163+(i/2)*57,285,50,("推荐  " if i==15 else "")+g.book.EX[n][0],A if i<4 else WARM if i<8 else L,19)
-	panel(723,159,446,454,"174266",16)
-	dots(778,168,47,6,8,"265980")
-	ink(944,216,g.book.EX[idx][0],30,L,true)
-	anatomy(865,237,1.27,idx)
+		var x=99+i%2*299
+		var y=163+(i/2)*57
+		var c=A if i<4 else WARM if i<8 else L
+		var hot=within(menu_mouse,x,y,285,50) or (show_recommendation and i==15)
+		panel(x-2,y-2,289,56,"030b18",7)
+		panel(x,y,285,50,c if hot else "133257",7)
+		symbol("star" if i==15 else "pair" if i<4 else "bench" if i<8 else "strength",x+37,y+25,26,NAVY if hot else c,NAVY if hot else c)
+		txt(x+145,y+32,("推荐  " if i==15 else "")+g.book.EX[n][0],18,NAVY if hot else W,true)
+		if hot and g.freight<0:symbol("arrow",x+252,y+25,21,NAVY)
+	panel(723,139,446,474,"184265",16)
+	dots(778,147,47,10,8,"265980")
+	ink(944,199,g.book.EX[idx][0],30,L,true)
+	anatomy(864,224,1.36,idx)
 	txt(942,449,g.book.EX[idx][3],20,W,true)
-	txt(943,497,"主练   "+g.book.names(g.book.EX[idx][1]),18,RED,true)
+	txt(943,497,"主练   "+g.book.names(g.book.EX[idx][1]),18,"ff7960",true)
 	txt(943,533,"辅助   "+g.book.names(g.book.EX[idx][2]),16,WARM,true)
-	txt(943,574,"体力 −%d / 次"%g.book.cost(),19,A,true)
+	var advice=guide_load(idx)
+	if advice=="":
+		txt(943,574,"体力 −%d / 次"%g.book.cost(),18,A,true)
+	else:
+		panel(759,550,374,42,"0e2d4b",6)
+		symbol("energy",790,571,20,A)
+		txt(808,577,"−%d / 次"%g.book.cost(),16,A)
+		txt(987,577,"建议  "+advice,17,L,true)
 	for i in 3:
-		symbol(["pair","bench","strength"][i],127+i*159,642,24,[A,WARM,L][i],[A,WARM,L][i])
-		txt(152+i*159,648,["哑铃架","健身椅","器械"][i],16,B)
+		symbol(["pair","bench","strength"][i],127+i*159,655,24,[A,WARM,L][i],[A,WARM,L][i])
+		txt(152+i*159,661,["哑铃架","健身椅","器械"][i],16,B)
+	symbol("tree",792,654,24,A)
+	txt(819,661,"户外举树时，滚轮能换三种姿势",16,B)
 func offer_pick(p):
 	if g.desk>=2:
-		for i in 4:
-			if within(p,125+(i%2)*539,444+(i/2)*73,468,60):return i
+		var choices=commission_ids()
+		for i in choices.size():
+			if commission_rect(i).has_point(p):return choices[i]
 		return -1
 	var count=4 if g.desk==0 else 5
 	for i in count:
@@ -256,54 +383,122 @@ func storefront():
 	else:
 		symbol("star",550,604,27,L)
 		txt(667,610,"围度上限  %d"%bk.ceiling(),18,A,true)
+func commission_ids():
+	return [2,3] if g.desk==2 else [0,1,4]
+func commission_rect(i):
+	if g.desk==2:return Rect2(112+i*539,160,516,418)
+	return Rect2(87+i*375,160,354,418)
 func commissions():
-	var bk=g.book
-	mask(g.SERVICES[g.desk],"")
-	symbol("box",519,91,31,W,L)
-	ink(546,101,"%d kg"%bk.mass_limit(),23,A)
-	symbol("strength",737,91,30,L,O)
-	ink(766,101,str(g.power),23,W)
-	symbol("coin",907,91,31)
-	ink(936,101,str(bk.money),23,W)
-	for i in 2:
-		var n=i+(2 if g.desk==2 else 0)
-		var x=125+539*i
-		var row=bk.JOBS[n]
-		var info=g.offer(n,false)
-		var car=g.offer(n,true)
-		panel(x-9,159,495,447,"122f51")
-		dots(x+39,164,50,7,8,"1d4469")
-		symbol(["pizza","box","motor","truck"][n],x+58,224,65,W,WARM)
-		ink(x+111,235,row[0],31,W)
-		symbol("coin",x+347,224,31)
-		ink(x+375,235,str(row[2]),29,L)
-		panel(x+27,271,413,54,"0b1d37",7)
-		txt(x+54,306,"%d × %d kg"%[row[3],row[4]],21,A)
-		symbol("arrow",x+200,299,26,B)
-		symbol("pin",x+264,297,26,WARM)
-		txt(x+281,306,g.SERVICES[info.next],20,W)
-		symbol("pair",x+59,361,25,A,A)
-		txt(x+86,367,["腿脚","前臂 · 背","背部","全身"][n],17,W)
-		symbol("strength",x+259,361,26,L,O)
-		txt(x+288,367,"%d / %d"%[g.power,row[1]] if row[1] else "不限",17,W)
-		symbol("person",x+59,402,24,W,L)
-		txt(x+86,408,"%.1f m/s"%info.speed,17,B)
-		symbol("truck",x+259,402,27,W,A)
-		txt(x+288,408,"6.4 m/s" if n!=3 else "抛锚",17,B)
-		for mode in 2:
-			var offer=car if mode else info
-			var y=444+mode*73
-			var col=(A if mode else L) if offer.eligible else B
-			var selected=over(x,y,468,60)
-			button(x,y,468,60,"",col)
-			var fg=NAVY if selected else col
-			symbol(("truck" if mode else "person") if offer.eligible else "lock",x+47,y+30,27,fg,fg)
-			txt(x+76,y+37,"租车" if mode else "徒手",19,fg)
-			if offer.eligible:
-				txt(x+186,y+37,"%d 趟"%offer.trips,18,fg)
-				txt(x+298,y+37,"净赚  ¥%d"%offer.pay,19,fg)
-			else:txt(x+194,y+37,("这次车是货" if mode else "需力量 %d · %d kg"%[row[1],row[4]]),17,fg)
-	if g.notice!="":ink(640,647,g.notice,18,L,true)
+	mask(g.SERVICES[g.desk],"选择委托")
+	symbol("coin",915,91,31)
+	ink(943,101,str(g.book.money),23,W)
+	var choices=commission_ids()
+	for i in choices.size():
+		var n=choices[i]
+		var row=g.offer(n)
+		var card=commission_rect(i)
+		var x=card.position.x
+		var w=card.size.x
+		var mid=x+w*.5
+		var hovering=card.has_point(get_local_mouse_position())
+		var shade=[WARM,A,SKY,O,L][n]
+		panel(x-3,158,w+6,426,"020916",20)
+		panel(x,160,w,418,shade if hovering else "264560",20)
+		panel(x+4,164,w-8,410,"132d47" if not hovering else "1a3b5a",19)
+		dots(x+36,172,11,7,9,"245071")
+		panel(x+31,186,56,29,shade,5)
+		txt(x+59,207,"%02d"%(i+1),17,NAVY,true)
+		circ(mid,239,54,"0e1c30")
+		draw_arc(Vector2(mid,239),53,-1.41,3.94,64,Color(shade),3.,true)
+		symbol(["pizza","box","motor","truck","pizza"][n],mid,238,63,W,shade)
+		if n==4:
+			panel(mid+21,257,55,26,shade,5)
+			txt(mid+48,277,"×4",17,NAVY,true)
+		ink(mid,336,row.name,29,W,true)
+		symbol("pin",mid-48,369,24,shade)
+		txt(mid+13,376,row.title,20,W,true)
+		rect(x+46,399,w-92,2,"385470")
+		txt(mid,430,"%d 件   ×   %d kg"%[row.qty,row.kg],18,B,true)
+		txt(mid,464,"单价   ¥ %d"%row.unit,20,shade,true)
+		panel(x+25,491,w-50,60,L if hovering else shade,10)
+		txt(mid-10,529,"接单",21,NAVY,true)
+		symbol("arrow",mid+41,521,25,NAVY)
+	symbol("truck",521,621,31,W,WARM)
+	txt(669,628,"货车在店门口，送达后结算",18,B,true)
+func freight_strip():
+	var order=g.courier
+	var job=g.waybill
+	var phase=job.phase
+	var text="自动引路"
+	var icon="box"
+	if phase=="park" or phase=="lift":
+		var at=order.zone()
+		if phase=="lift":text="试搬中"
+		elif at=="cab":text="上车"
+		elif job.failed:text="去驾驶室"
+		elif at=="tail":text="试搬"
+		else:text="去车尾"
+		if phase=="park":
+			if not job.failed and at!="tail":
+				pin(order.bay+Vector3(0,2.32,-1.99),"车尾 · 试搬",WARM)
+			if at!="cab":pin(order.cab_spot+Vector3.UP*1.52,"驾驶室",A)
+	else:
+		var meters=roundi(order.distance(g.pos,order.goal))
+		pin(order.goal+Vector3.UP*1.54,"%s  %d m"%[order.title,meters],WARM)
+		if phase=="drive":
+			if order.cockpit():
+				panel(838,480,355,88,D,11)
+				txt(1016,509,"W 前进    S 刹车 / 倒车    A D 转向",16,W,true)
+				key_icon(897,540,"left","自动引路",L)
+				key_icon(1059,540,"right","退单",B)
+				return
+			icon="truck"
+			panel(463,564,354,46,D,9)
+			txt(501,595,"%02d"%roundi(absf(order.velocity)*3.6),21,A,true)
+			txt(523,594,"km/h",15,B)
+			rect(574,576,2,20,M)
+			txt(684,594,"W / S 加减速    A / D 转向",16,W,true)
+		elif job.whole:icon="strength"
+	if g.auto_walk:text="停止引路"
+	panel(406,623,468,63,D,12)
+	panel(406,623,13,63,A if phase=="drive" else WARM,11)
+	symbol(icon,451,654,29,W,A)
+	ink(478,662,"连车扛起" if job.whole else job.name,19,W)
+	rect(585,641,2,27,M)
+	key_icon(617,653,"left",text,L)
+	key_icon(769,653,"right","退单",B)
+func show_receipt():
+	var s=g.last_slip
+	if s.is_empty():return
+	var x=953+roundi(323.*smoothstep(6.74,7.,g.receipt))
+	var paper="fff9e9"
+	rect(x+6,139,287,365,"03152c88")
+	rect(x,132,287,363,paper)
+	for j in 14:
+		var dx=x+j*20.5
+		poly([Vector2(dx,494),Vector2(dx+10.25,503),Vector2(dx+20.5,494)],paper)
+	rect(x,132,287,50,NAVY)
+	rect(x,132,7,50,A)
+	symbol("check",x+32,157,28,A)
+	txt(x+55,165,"已送达",21,W)
+	txt(x+223,163,"# %03d"%g.book.jobs,16,A,true)
+	txt(x+144,213,"%s   →   %s"%[s.title,s.to],18,NAVY,true)
+	for y in [229,399]:
+		for j in 25:rect(x+20+j*10,y,6,2,"b2b6b0")
+	for i in 5:
+		var y=257+i*31
+		var price=[s.unit,s.gross,s.rent,s.fuel,s.other][i]
+		var word=["件数   %d"%s.qty,"收入","租金","油费","其他花费"][i]
+		var color=NAVY if i<2 else "526073"
+		txt(x+22,y,word,17,color)
+		var amount=("单价   " if i==0 else "− " if i>1 and price>0 else "")+"¥ %d"%price
+		var width=g.font.get_string_size(amount,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
+		txt(x+262-width,y,amount,18,color)
+	rect(x+20,415,247,55,"123547")
+	txt(x+34,450,"实收",21,W)
+	ink(x+186,453,"¥ %d"%s.pay,27,L,true)
+	rect(x+20,479,247*minf(g.receipt/7.,1.),3,"25b6a7")
+
 func energy():
 	var e=g.book.energy
 	var color=A if e>=g.book.cost() else O
@@ -349,7 +544,7 @@ func stats():
 		var title="举车" if home else g.NAMES[g.stage]
 		var icon="truck" if home else ["truck","tree","tower","strength","star"][g.stage-3]
 		if g.freight>=0:
-			title=g.SERVICES[g.drop_at]
+			title=g.courier.title
 			icon="pin"
 		if (g.train<0 and g.carried.is_empty()) or (not home and g.train>0 and not g.WORK.has(g.train)):
 			panel(965,17,295,65,D,12)
@@ -396,19 +591,34 @@ func rack_strip(st):
 	symbol("wheel",401,y+36,33,W,A)
 	for j in 5:
 		var hot=j==st.type
+		var kg=g.book.PAIRS[j]
+		var can_take=g.book.can_carry(kg,g.power)
+		var tint=L if can_take else WARM
 		var x=434+54*j
 		var lift=5.+spring*4. if hot else 0.
-		panel(x,y+13.-lift,53,46,L if hot else M,6)
-		if hot:panel(x,y+62,47,4,L,2)
-		txt(x+26,y+44-lift,str([5,8,12,16,20][j]),22 if hot else 18,NAVY if hot else B,true)
+		panel(x,y+13.-lift,53,46,tint if hot else M,6)
+		if hot:panel(x,y+62,47,4,tint,2)
+		txt(x+24,y+44-lift,str(kg),22 if hot else 18,NAVY if hot else B,true)
+		if not can_take:symbol("lock",x+43,y+22.-lift,14,NAVY if hot else WARM)
 	txt(718,y+44,"kg",18,A)
 	rect(757,y+16,2,42,M)
-	key_icon(787,y+37,"left","拿起",L)
-	if not g.returning_to.is_empty():
+	if not g.book.can_carry(st.kg,g.power):
+		key_icon(783,y+37,"lock","前臂不足",WARM)
+	else:key_icon(787,y+37,"left","拿起",L)
+	if not g.returning_to.is_empty() and g.book.can_carry(st.kg,g.power):
 		symbol("bench",861,y+37,27,W,A)
+func load_tag(x,y,info):
+	var color=[A,WARM,RED][info.grade]
+	var word=["轻松","吃力","过重"][info.grade]
+	if info.grade>0:word=g.book.SHORT_GROUP[info.weak]+" · "+word
+	if info.tired and info.grade==1 and g.sore_left>0.:word=g.book.SHORT_GROUP[info.weak]+"拉伤 %ds"%ceili(g.sore_left)
+	panel(x,y,127,33,NAVY,7)
+	symbol(["check","strength","lock"][info.grade],x+17,y+16,19,color,W)
+	txt(x+75,y+22,word,15,color,true)
+
 func targets(x,y,move):
 	var primary=g.book.EX[move][1]
-	var short=["前肩","侧肩","后肩","二头","三头","前臂","上胸","胸部","斜方","背阔","中背","腹直","腹斜","腰背","臀部","侧臀","腿前","腿后","内收","小腿"]
+	var short=g.book.SHORT_GROUP
 	anatomy(x,y,.478,move)
 	var word=short[primary[0]]
 	if primary.size()>1:word+="·"+short[primary[1]]
@@ -420,6 +630,8 @@ func movement_strip(k):
 	var active=g.train>=0
 	var pending=active and choice!=g.active_move
 	var exhausted=g.book.energy<g.book.cost()
+	var effort=g.effort_now if active and not pending and not g.effort_now.is_empty() else g.effort_for(choice,g.carried.kg,g.power)
+	var verb="停止" if active else ("去吃饭" if exhausted else "试举" if effort.grade==2 else "开练")
 	var spring=clampf(1.-(g.t-g.selected_since)*5.5,0,1)
 	var reps=g.combo+int(g.hit)
 	if not pending and not g.full_strip():
@@ -432,7 +644,8 @@ func movement_strip(k):
 		txt(835,672,"F",17,B,true)
 		ink(518,674,g.book.EX[choice][0],19,W)
 		txt(641,671,("× %02d"%reps if active and reps else "%d kg"%g.carried.kg),16,A)
-		key_icon(735,665,"left",("停止" if active else ("去吃饭" if exhausted else "开练")),L if not exhausted or active else O)
+		key_icon(735,665,"left",verb,L if not exhausted or active else O)
+		if effort.grade>0:load_tag(574,598,effort)
 		if active and g.action>.01:panel(421,637,445*g.action,3,L,2)
 		return
 	var y=595.
@@ -453,9 +666,12 @@ func movement_strip(k):
 		elif active and g.active_move==list[j]:panel(x,top+78,60,3,A,2)
 		exercise(list[j],x+34,top+28,51,hot,.5-.5*cos(g.t*5.))
 		txt(x+30,top+70,slot_label[j],16 if hot else 15,NAVY if hot else W,true)
+		var risk=g.effort_for(list[j],g.carried.kg,g.power).grade
+		if risk>0:circ(x+55,top+10,4.,RED if risk==2 else O)
+	load_tag(363 if active else 576,y-40,effort)
 	targets(734,y+9,choice)
 	rect(827,y+17,1,68,M)
-	key_icon(853,y+29,"left","停止" if active else ("去吃饭" if exhausted else "开练"),L if not exhausted or active else O)
+	key_icon(853,y+29,"left",verb,L if not exhausted or active else O)
 	key_icon(853,y+71,"right","归架",B)
 	if active:
 		panel(520,y-40,240,36,D,7)
@@ -468,6 +684,35 @@ func fixed_strip(st):
 	var move=g.routine(st)
 	var kg=st.kg
 	var action="停止" if active else ("开练" if g.book.energy>=g.book.cost() else "去吃饭")
+	if move in g.book.ADJUSTABLE:
+		var changing=g.iron.busy(st)
+		var effort=g.effort_now if active and not changing and not g.effort_now.is_empty() else g.effort_for(move,st.goal,g.power)
+		var count=int((st.goal-20)/20) if st.bar else int(st.goal/5)
+		var shade=[L,WARM,RED][effort.grade]
+		if action=="开练" and effort.grade==2:action="试举"
+		panel(321,598,640,99,D,14)
+		panel(321,598,12,99,A,10)
+		targets(367,606,move)
+		ink(450,643,g.book.EX[move][0],21,W)
+		symbol("energy",460,668,20,L)
+		txt(471,674,"−%d"%g.book.cost(),15,L)
+		if active:txt(515,674,"×%02d"%(g.combo+int(g.hit)),16,A)
+		symbol("wheel",588,646,31,W,A)
+		panel(615,613,104,69,shade,8)
+		txt(666,645,"%d kg"%st.goal,23,NAVY,true)
+		var steps=st.max_kg/st.increment
+		for j in steps:
+			var col=NAVY if j<st.goal/st.increment else "00000033"
+			rect(624+j*(84./steps),662,84./steps-1.7,8,col)
+		load_tag(733,611,effort)
+		if changing:
+			symbol("clock",751,665,21,A)
+			txt(772,671,"下一次" if st.swap<0. else ("换片中" if st.bar else "换销中"),16,A)
+		else:
+			txt(794,672,("每侧 %d 片"%count if st.bar else "%d 层"%count),16,W,true)
+		key_icon(886,646,"left",action,L)
+		if active and g.action>.01:panel(333,598,610*g.action,4,shade,2)
+		return
 	panel(422,598,441,99,D,14)
 	panel(422,598,12,99,A,10)
 	targets(471,606,move)
@@ -481,27 +726,70 @@ func fixed_strip(st):
 	txt(672,675,"−%d"%g.book.cost(),15,L)
 	key_icon(747,646,"left",action,L)
 	if active and g.action>.01:panel(435,598,409*g.action,4,L,2)
+func log_icon(x,y,j,hot):
+	var fg=NAVY if hot else W
+	var accent="167366" if hot else A
+	var beat=.5-.5*cos(g.t*4.2) if hot else .63
+	var bend=8.*beat if j==2 else 0.
+	var high=[9.-10.*beat,-2.-11.*beat,-3.+bend][j]
+	draw_set_transform(Vector2(x,y),0,Vector2.ONE)
+	circ(0,-6.+bend,5.,fg)
+	roundline(Vector2(0,bend),Vector2(0,10.+bend),6.,fg)
+	for s in [-1,1]:
+		stroke([0,bend,8*s,(7.+bend if j!=1 else high*.3),11*s,high],fg,3.3)
+		stroke([0,10.+bend,s*(5.+bend*.51),16.+bend*.47,s*8,23],fg,3.7)
+	roundline(Vector2(-17,high),Vector2(17,high-3),4.5,accent)
+	circ(19,high-4,7.,accent)
+	circ(21,high-9,4.5,accent)
+	draw_set_transform(Vector2.ZERO)
+
+func tree_strip(active):
+	var choice=g.book.tree_move
+	var pending=active and g.active_move!=choice
+	var info=g.effort_now if active and not pending and not g.effort_now.is_empty() else g.effort_for(choice,0,g.power)
+	panel(342,598,598,99,D,14)
+	panel(342,598,11,99,A,10)
+	symbol("tree",385,632,34,A,W)
+	if active:txt(385,674,"×%02d"%(g.combo+int(g.hit)),17,L,true)
+	elif g.spot>=0:txt(385,674,"×1.5",16,L,true)
+	symbol("wheel",427,647,30,W,A)
+	for j in 3:
+		var hot=choice==g.book.TREES[j]
+		var x=455+j*75
+		var y=604 if hot else 610
+		panel(x,y,72,78,L if hot else M,7)
+		log_icon(x+34,y+25,j,hot)
+		txt(x+35,y+68,g.book.EX[g.book.TREES[j]][0],15,NAVY if hot else W,true)
+		if active and g.active_move==g.book.TREES[j]:panel(x,y+77,70,4,A,2)
+	targets(710,606,choice)
+	key_icon(827,631,"left","停止" if active else "开练",L)
+	if pending:symbol("clock",905,631,20,A)
+	load_tag(799,651,info)
+	if active and g.action>.01:panel(354,598,571*g.action,4,L,2)
+
 func gain_pop(k):
 	if g.popup_t<=0:return
 	var b=g.book
-	if k>=0 and g.WORK.has(k) and g.last_gain_group>=0:
+	if k>=0 and (g.WORK.has(k) or g.active_move in b.TREES) and g.last_gain_group>=0:
 		var group=g.last_gain_group
 		var anchor=Vector2(921,371)
+		var on_left=k in [11,12,13] and g.view_mode==2
 		if not g.fp:
 			var a=g.cam.unproject_position(g.muscles[group*2].global_position)
 			var c=g.cam.unproject_position(g.muscles[group*2+1].global_position)
-			anchor=a if a.x>c.x else c
+			anchor=a if (a.x<c.x if on_left else a.x>c.x) else c
 		elif group in [0,1,2,3,4,5]:
 			anchor=g.cam.unproject_position(g.hands["GloveR"].global_position)
 		anchor.x=clampf(anchor.x,420,1020)
 		anchor.y=clampf(anchor.y,196,529)
-		var offset=Vector2(72,-28.-(.52-g.popup_t)*99.)
+		var offset=Vector2(-216 if on_left else 72,-28.-(.52-g.popup_t)*99.)
 		var p=anchor+offset
 		var w=151.
 		var color=RED if g.last_gain_value>.01 else WARM
 		# A short leader follows the muscle, even as the camera or the arm moves.
-		draw_line(anchor,p,Color(D),4,true)
-		draw_line(anchor,p,Color(color),2,true)
+		var line_end=p+Vector2(132 if on_left else 0,0)
+		draw_line(anchor,line_end,Color(D),4,true)
+		draw_line(anchor,line_end,Color(color),2,true)
 		draw_circle(anchor,5.,Color(color))
 		panel(p.x-13,p.y-22,w,42,D,8)
 		panel(p.x-14,p.y-22,10,42,color,6)
@@ -522,13 +810,39 @@ func gain_pop(k):
 	if g.impact>.23 and k in [2,6,22] and g.combo%3==0:ink(306,229,"砰！" if k!=22 else "起！",49,WARM,true)
 
 func manual():
-	for j in 6:
-		var y=248+54*j
-		var icon=["left","wheel","right","middle","pin","strength"][j]
-		symbol(icon,280,y,31,W,L)
-		txt(319,y+6,["左键","滚轮","右键","按下滚轮","Tab / G","B / T / F"][j],18,A)
-		txt(497,y+6,["拿哑铃、训练、停止、互动","架前选重量，手持选动作。空手离架切视角","归架、取消引路、退单。空手开菜单","切换第一和第三人称","小镇地图 / 主线引路","体型 / 图鉴 / 展开或收起动作栏"][j],18,W)
-	txt(640,593,"WASD  移动    ·    Shift  跑    ·    空格  跳    ·    Esc  菜单",18,B,true)
+	pause_card(170,51,940,604)
+	ink(246,122,"游戏设置",39,W)
+	panel(240,151,488,52,SLATE,6)
+	var muted=g.mute or g.volume_step==0
+	var col=B if muted else A
+	if over(245,153,114,48):panel(245,153,114,48,"275777",5)
+	symbol("silent" if muted else "sound",278,177,28,W,col)
+	txt(308,183,"静音" if muted else "音量",18,col)
+	for i in 10:
+		var on=i<g.volume_step and not muted
+		var x=SETTINGS_BAR.position.x+i*26
+		panel(x,165,23,24,L if over(x,155,26,44) else col if on else "35516d",5)
+	txt(678,183,"%d%%"%(0 if muted else g.volume_step*10),18,W,true)
+	var full=DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN,DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	button(752,153,278,48,"全屏显示     "+("开" if full else "关"),A,18)
+	panel(242,233,790,3,SKY,1)
+	panel(244,217,110,34,SKY,6)
+	txt(299,240,"按键帮助",17,NAVY,true)
+	var rows=[
+		["WASD","移动    Shift 跑    空格跳","中键 / V","切换三种视角"],
+		["左键 / E","交互、拿起、开练或停止","右键","归架、退单、取消或返回"],
+		["滚轮","换重量、配重或动作","举树时滚轮","切换三种姿势"],
+		["B / T","体型档案、训练图鉴","Tab / G","地图、主线引路"],
+		["开车时","W 加速  S 刹车或倒车","A / D","转向    左键切自动驾驶"],
+		["F","展开或收起动作栏","Esc / F11","菜单、全屏切换"]]
+	for i in rows.size():
+		var y=271+i*47
+		if i%2==0:panel(242,y,792,43,"0f2849",5)
+		for j in 2:
+			var x=256+j*397
+			txt(x,y+28,rows[i][j*2],16,A)
+			txt(x+113,y+28,rows[i][1+j*2],16,W)
+	pause_return()
 func pin(p,word,c):
 	var pt=g.cam.unproject_position(p)
 	if g.cam.is_position_behind(p):
@@ -561,25 +875,20 @@ func play():
 				poly([pt,pt+Vector2(8,14),pt+Vector2(13,-4)],W)
 				txt(pt.x,pt.y-10,line,17,NAVY,true)
 	if g.freight>=0:
-		pin(g.STOPS[g.drop_at]+Vector3.UP*1.6,g.SERVICES[g.drop_at],WARM)
-		panel(410,624,460,61,D)
-		symbol("truck" if g.waybill.rent else "box",447,654,28,A,WARM)
-		ink(473,662,"取货" if g.waybill.back else b.JOBS[g.freight][0],19,W)
-		symbol("coin",580,654,24)
-		txt(598,662,"+"+str(g.waybill.pay),19,L)
-		if not g.auto_walk:key_icon(687,653,"left","自动",L)
-		else:symbol("path",709,653,27,A)
-		key_icon(778,653,"right","退单",B)
+		freight_strip()
 	elif g.auto_walk:
 		cue(g.nav_title if g.destination>=0 else g.NAMES[g.stage],"path",A)
+	elif k==4 or (k==22 and g.grab.kind==4):tree_strip(true)
 	elif k==22:cue(g.grab.label+"  × %02d"%(g.combo+1),"left",L,"back")
 	elif g.desk>=0 and k<0:cue(g.SERVICES[g.desk],"left",L,["food","lab","motor","pizza"][g.desk])
 	elif not g.hot_object.is_empty() and k<0:
 		var obj=g.hot_object
-		if g.power>=obj.need:cue("举起"+obj.label)
+		if obj.kind==4 and g.power>=obj.need:tree_strip(false)
+		elif g.power>=obj.need:cue("举起"+obj.label)
 		else:cue(obj.label+"  %d / %d"%[g.power,obj.need],"lock",WARM,"strength")
 	elif g.collapse>=0 and g.collapse<2.6:pass
 	elif k>=0 and not g.WORK.has(k):cue(g.NAMES[k]+"  ×%02d"%(g.combo+1),"left",L,"pause")
+	elif outdoor and g.stage==4:tree_strip(false)
 	elif outdoor:cue(g.NAMES[g.stage]+("  ×1.5" if g.spot>=0 else ""))
 	elif not g.carried.is_empty():movement_strip(g.context_kind())
 	elif not st.is_empty():
@@ -588,9 +897,7 @@ func play():
 		else:fixed_strip(st)
 	elif g.inspect:cue("转身","camera",A)
 	if g.receipt>0:
-		panel(466,74,362,41,D)
-		symbol("clock",495,94,25,A)
-		txt(654,100,g.last_earn,18,A,true)
+		show_receipt()
 	if k<0 and g.freight<0 and not g.auto_walk and g.desk<0 and not g.inspect and not outdoor and st.is_empty() and g.hot_object.is_empty():
 		var aim=g.entry_goal()
 		var inside=g.pos.z> -11.89 and absf(g.pos.x)<13 and g.pos.z<12.
@@ -615,7 +922,7 @@ func _draw():
 		elif g.page=="city":city_view()
 		else:storefront()
 		return
-	if g.hud_on:
+	if g.hud_on and not g.paused:
 		if g.state not in ["blast","fly","rise"]:stats()
 		if g.state=="town":play()
 		elif g.state=="rise":
@@ -709,31 +1016,117 @@ func cover():
 		var x=722+i*168
 		panel(x,389,157,87,"123458",9)
 		symbol(["scale","pair","truck"][i],x+33,432,34,A,L)
-		ink(x+95,440,["138 kg","15 招","4 单"][i],22,W,true)
+		ink(x+95,440,["138 kg","%d 招"%g.book.ROUTINES.size(),"5 单"][i],22,W,true)
 	panel(686,535,520,93,"010919",14)
 	panel(682,529,520,91,W if over(682,529,520,91) else L,14)
 	bolt(740,575,38,NAVY)
 	txt(947,588,"开练      →",33,NAVY,true)
 	for i in 3:
 		key_icon(740+i*160,666,["left","right","middle"][i],["交互","菜单","视角"][i],W)
+const ATLAS=preload("res://atlas.gd")
+const ROUTE_BUTTON=Rect2(854,594,384,84)
+var atlas
+func city_open(show_map):
+	if show_map:
+		if not atlas:
+			atlas=ATLAS.new()
+			add_child(atlas)
+		atlas.start_map(g)
+	elif atlas:atlas.hide()
+func city_card(i):
+	return Rect2(854+i%2*195,174+(i/2)*96,189,87)
+func city_anchor(id):
+	if id==199:return ROUTE_BUTTON.get_center()
+	if id>=200 and id<208:return city_card(id-200).get_center()
+	if not atlas:return Vector2(-1,-1)
+	return atlas.anchor(id)
+func card_at(p):
+	for i in 8:
+		if city_card(i).has_point(p):return i
+	return -1
 func city_at(p):
-	for i in 8:
-		if within(p,101+i%4*271,175+(i/4)*112,253,98):g.travel(200+i)
-	for j in 4:
-		if within(p,101+j*271,447,253,68):g.travel(100+j)
-	if within(p,253,551,776,64):g.travel(199)
+	if ROUTE_BUTTON.has_point(p):return 199
+	var idx=card_at(p)
+	if idx>=0:return 200+idx
+	return atlas.pin_at(p-atlas.position)
+func city_event(e):
+	var id=atlas.input_event(e)
+	if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT and not atlas.held:
+		if not ATLAS.PAPER.has_point(e.position):id=city_at(e.position)
+	if id<0:return
+	if g.freight>=0:
+		if id==199 or atlas.is_delivery(id):
+			g.change_page("")
+			g.ship_nav()
+		return
+	g.travel(id)
 func city_view():
-	mask("万物皆可举","力量 %d     收藏 %d / 565"%[g.power,g.book.lifted.size()])
+	rect(0,0,1280,720,"04132bf9")
+	rect(0,0,1280,8,L)
+	dots(18,9,47,10,8,"0e3459")
+	symbol("map",70,61,46,L,A)
+	ink(110,76,"望江镇",41,W)
+	var mouse=get_local_mouse_position()
+	var hint=card_at(mouse)
+	atlas.update_preview(hint)
+	atlas.marks.queue_redraw()
+	for j in 3:
+		var x=[303,484,654][j]
+		symbol(["left","wheel","left"][j],x,60,28,W,A)
+		txt(x+25,66,["点地标引路","滚轮缩放","拖动地图"][j],17,B)
+	close_x()
+	if not atlas.hover_title.is_empty():
+		panel(814,40,210,43,L,8)
+		txt(919,68,atlas.hover_title,17,NAVY,true)
+	elif g.auto_walk:
+		symbol("path",833,61,22,L)
+		txt(859,68,"正在引路",17,L)
+	else:
+		symbol("path",833,61,22,"ff6850")
+		txt(859,68,"你的位置",17,B)
+	panel(1034,43,111,38,M,6)
+	txt(1089,68,"Tab  关闭",16,A,true)
+	rect(37,103,803,578,SKY)
+	rect(39,105,799,574,NAVY)
+	panel(852,105,386,58,"102c50",8)
+	ink(877,144,"街头图鉴",25,W)
+	txt(1138,142,"%d / %d"%[atlas.found.reduce(func(a,b):return a+b),g.lifts.size()],19,A,true)
 	for i in 8:
-		var x=101+i%4*271
-		var y=175+(i/4)*112
-		var c=L if g.power>=g.NEEDS[i] else B
-		panel(x,y,253,98,"265282" if over(x,y,253,98) else "123457")
-		symbol(["hydrant","bench","lamp","truck","tree","tower","person","gym"][i],x+43,y+49,46,c,A if c==L else B)
-		ink(x+82,y+42,g.TYPES[i],22,W)
-		symbol("strength" if c==L else "lock",x+95,y+71,20,c)
-		txt(x+114,y+77,"%d"%g.NEEDS[i],17,c)
-		symbol("arrow",x+212,y+68,23,A if c==L else B)
-	for j in 4:button(101+271*j,447,253,68,g.SERVICES[j],A if j<2 else WARM)
-	txt(108,432,"镇上店铺",18,B)
-	button(253,551,776,64,"前往主线目标    →    "+(g.NAMES[g.stage] if g.stage>=3 else "小镇训练"),L,22)
+		var r=city_card(i)
+		var x=r.position.x
+		var y=r.position.y
+		var hot=i==hint and g.freight<0
+		var known=atlas.found[i]>0
+		var icon=["hydrant","seat","lamp","car","tree","tower","person","arena"][i]
+		panel(x,y+4,189,87,"020b1c",8)
+		panel(x,y,189,87,L if hot else "1c4969" if known else "163354",8)
+		if not hot:panel(x+2,y+2,185,83,"123555" if known else "102948",7)
+		var center=Vector2(x+43,y+42)
+		circ(center.x,center.y,27,NAVY if known else "c7bb2d" if hot else "4c728f")
+		symbol(icon,center.x,center.y,36,L if known else NAVY,A if known else NAVY)
+		var fg=NAVY if hot else W if known else B
+		if known:
+			txt(x+80,y+36,g.TYPES[i],16,fg)
+			txt(x+80,y+63,"%d / %d"%[atlas.found[i],atlas.counts[i]],15,NAVY if hot else A)
+		else:
+			txt(x+80,y+50,"0 / %d"%atlas.counts[i],17,fg)
+		if g.freight<0 and (hot or not known):symbol("arrow",x+164,y+57 if known else y+43,16,NAVY if hot else "5f839f")
+	var tip=("点剪影寻找目标" if atlas.found.has(0) else "点图标寻找目标") if hint<0 else "引路到最近的目标"
+	if g.freight>=0:tip="配送途中，送达后可继续探索"
+	txt(1046,576,tip,15,B,true)
+	var main_label="主线引路"
+	var goal=""
+	if g.freight>=0:
+		main_label="去驾驶室" if atlas.loading and g.waybill.get("failed",false) else "去车尾" if atlas.loading else "送货引路"
+		goal=g.courier.title
+	elif g.stage>=3:goal=g.NAMES[g.stage]
+	else:
+		var choice=g.entry_goal()
+		goal=g.SERVICES[choice-100] if choice>=100 and choice<=103 else g.book.EX[g.book.recommend()][0]
+	var color=W if ROUTE_BUTTON.has_point(mouse) else L
+	panel(854,599,384,84,"030817")
+	panel(854,594,384,84,color)
+	symbol("path" if g.freight>=0 else "star",899,636,29,NAVY)
+	txt(934,645,main_label,21,NAVY)
+	txt(1120,643,goal,17,NAVY,true)
+	symbol("arrow",1201,636,23,NAVY)

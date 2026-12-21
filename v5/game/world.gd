@@ -89,7 +89,7 @@ func build():
 	env.sky=Sky.new()
 	sky=ProceduralSkyMaterial.new()
 	sky.sky_top_color=Color("287edc")
-	sky.sky_horizon_color=Color("ffd9ab")
+	sky.sky_horizon_color=Color("f9eed5")
 	sky.sky_curve=.22
 	sky.ground_horizon_color=Color("c3e9ed")
 	sky.ground_bottom_color=Color("448db9")
@@ -97,14 +97,14 @@ func build():
 	env.sky.sky_material=sky
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color=Color("dbe7ff")
-	env.ambient_light_energy=.68
+	env.ambient_light_energy=.65
 	env.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED
 	cam.environment=env
 	sun=DirectionalLight3D.new()
 	add_child(sun)
 	sun.rotation_degrees=Vector3(-48,-32,0)
 	sun.light_color=Color("fff0db")
-	sun.light_energy=.54
+	sun.light_energy=.507
 	env.fog_enabled=true
 	env.fog_density=.00165
 	env.fog_sky_affect=.1
@@ -130,7 +130,7 @@ func build():
 		enamel.vertex_color_use_as_albedo=true
 		enamel.vertex_color_is_srgb=false
 		if o.name.begins_with("Parked") or o.name.begins_with("Scooter") or o.name in ["Hotel","Taxi"]:add_body(o)
-		if o.name.begins_with("Tree") or o.name.begins_with("Lamp"):o.visibility_range_end=205.
+		if o.name.begins_with("Tree") or o.name.begins_with("Lamp"):o.visibility_range_end=440.
 		if o.name.begins_with("Floor"):
 			levels.append(o)
 	levels.sort_custom(func(a,b):return a.position.y<b.position.y)

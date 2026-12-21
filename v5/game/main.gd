@@ -1,6 +1,6 @@
 extends "res://athlete.gd"
 const UI=preload("res://hud.gd")
-const NAMES=["哑铃弯举","杠铃深蹲","重拳沙袋","汽车推举","拔树弯举","整楼推举","击倒高塔","把自己举起来","击穿地球","一拳登月"]
+const NAMES=["哑铃弯举","杠铃深蹲","重拳沙袋","汽车推举","整树训练","整楼推举","击倒高塔","把自己举起来","击穿地球","一拳登月"]
 const LIMIT=[0,10,28,56,112,200,360,640]
 const GAIN=[2,3,4,7,11,20,28]
 const HEIGHT=[1.86,2.32,2.97,3.78,6.35,12.3,23.,42.]
@@ -25,6 +25,7 @@ var message_t=0.
 var flash=0.
 var ui
 var mute=false
+var volume_step=10
 var music
 var samples={}
 var holdoff=false
@@ -42,6 +43,7 @@ var high=0
 var marker
 var no_save=false
 var hud_on=true
+var traffic=preload("res://traffic.gd").new()
 static var test_started=false
 static var test_started_once=false
 
@@ -68,7 +70,7 @@ func _ready():
 	marker=mesh(town,ring_mesh,Vector3.ZERO,Vector3.ONE,"!"+ACID)
 	var args=OS.get_cmdline_user_args()
 	no_save="--qa" in args
-	if no_save:profile="user://qa41_"+DisplayServer.get_name()+"_"+args[2]+".cfg"
+	if no_save:profile="user://qa5_"+DisplayServer.get_name()+"_"+args[2]+".cfg"
 	if not no_save or test_started:restore()
 	test_started=true
 	relocate()
@@ -84,7 +86,7 @@ func _ready():
 		change_page("intro")
 	test_started_once=true
 	if no_save:
-		test=load("res://verify.gd").new()
+		test=load({"atlas":"res://qa_atlas.gd","dispatch_save":"res://qa_dispatch_save.gd"}.get(args[2],"res://verify.gd")).new()
 		test.g=self
 		add_child(test)
 	print("BREAKER_READY ",stage," ",state," ",pos," ",font.get_font_name())
@@ -106,7 +108,10 @@ func save_run():
 	var cfg=ConfigFile.new()
 	book.peak=maxf(power,book.peak)
 	var record={"power":power,"lap":lap,"won":passed,"time":clock,"mute":mute,"reps":total,"best":high,"force":power_rank,"tempo":speed_rank,"club":gym_reps,"body":book.snapshot(),"opened":opened}
+	record["order"]=courier.snapshot() if freight>=0 and power>=0 else {}
+	record["view_mode"]=view_mode
 	for k in record:cfg.set_value("run",k,record[k])
+	cfg.set_value("run","volume",volume_step)
 	save_fail=cfg.save(profile)!=OK
 
 func restore():
@@ -124,7 +129,8 @@ func restore():
 	total=int(cfg.get_value("run","reps",0))
 	high=int(cfg.get_value("run","best",0))
 	mute=cfg.get_value("run","mute",false)
-	music.stream_paused=mute
+	volume_step=clampi(int(cfg.get_value("run","volume",10)),1,10)
+	update_volume()
 	while stage<7 and power>=LIMIT[stage+1]:
 		if stage==2 and (book.meals==0 or book.jobs==0):break
 		stage+=1
@@ -139,22 +145,70 @@ func restore():
 		fall()
 	if passed:land(false)
 	elif power>0:say("继续！",.8)
+	set_view(int(cfg.get_value("run","view_mode",0)),false)
+	if not passed:restore_order(cfg.get_value("run","order",{}))
 
 var mouse_grace=0.
 func pause_game(v):
-	destination=-1
 	mouse_grace=.11
 	paused=v
-	ui.help_open=false
+	ui.pause_close_panel()
 	presses.clear()
-	auto_walk=false
 	confirm=0
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
 	if paused:
 		reward=false
 		save_run()
 
+func update_volume():
+	AudioServer.set_bus_volume_db(0,linear_to_db(volume_step*.1))
+	AudioServer.set_bus_mute(0,mute)
+	music.stream_paused=mute
+
+func adjust_volume(point):
+	var step=ui.level_at(point)
+	mute=step==0
+	if step>0:volume_step=step
+	update_volume()
+
+func pause_click(id,point=Vector2.ZERO):
+	if id!=3:confirm=0
+	match id:
+		0:pause_game(false)
+		1:
+			if state=="town":change_page("body")
+		2:ui.help_open=true
+		3:
+			if confirm<=0.:confirm=3.
+			elif passed:
+				pause_game(false)
+				reward=true
+				Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+			else:reset_run()
+		4:
+			save_run()
+			if not save_fail:get_tree().quit()
+		5:ui.pause_close_panel()
+		6:ui.test_open=true
+		10,11,12,13,14,15:
+			if state!="town" or (id<14 and freight>=0):return
+			ui.pause_close_panel()
+			if id==15:change_page("city")
+			else:
+				pause_game(false)
+				if freight>=0:ship_nav()
+				else:travel([0,100,101,nearest_work(),199][id-10])
+		20:
+			mute=not mute
+			update_volume()
+			save_run()
+		21:
+			ui.volume_hold=true
+			adjust_volume(point)
+		22:toggle_fullscreen()
+
 func reset_run():
+	if freight>=0:clear_cargo()
 	if passed:lap+=1
 	power=0
 	passed=false
@@ -177,6 +231,10 @@ func _input(e):
 		page_event(e)
 		return
 	if e is InputEventMouseMotion:
+		if paused:ui.menu_mouse=e.position
+		if paused and ui.volume_hold:
+			adjust_volume(e.position)
+			return
 		if mouse_grace<=0 and not paused and not reward and state in ["town","moon"] and not inspect:
 			yaw-=e.relative.x*.00255
 			pitch=clampf(pitch-e.relative.y*.0024,-1.19,1.19)
@@ -186,12 +244,16 @@ func _input(e):
 		if e.echo:return
 		key=e.keycode if e.keycode!=0 else e.physical_keycode
 	elif e is InputEventMouseButton:
+		if paused and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed and ui.volume_hold:
+			ui.volume_hold=false
+			save_run()
+			return
 		if e.button_index==MOUSE_BUTTON_LEFT:key=1
 		if e.button_index==MOUSE_BUTTON_RIGHT:key=KEY_X
 		if e.button_index in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
 			if not e.pressed or paused or reward:return
 			if state=="town" and wheel_input(1 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1):return
-			key=KEY_V
+			return
 		if e.button_index==MOUSE_BUTTON_MIDDLE:key=KEY_V
 		if e.pressed and key==1:
 			if reward:
@@ -199,28 +261,8 @@ func _input(e):
 				if pick<0:return
 				key=[KEY_1,KEY_2,KEY_ESCAPE,KEY_ENTER][pick]
 			elif paused:
-				var id=ui.button_at(e.position)
-				if id==15:
-					ui.help_open=not ui.help_open
-					return
-				if id<0:return
-				if id==13:
-					save_run()
-					if not save_fail:get_tree().quit()
-					return
-				if id==14:
-					change_page("city")
-					return
-				if id>=8:
-					if id==8:change_page("body")
-					elif id==9:change_page("guide")
-					else:travel([100,101,nearest_work()][id-10])
-					return
-				key=[KEY_ENTER,KEY_V,KEY_Q,KEY_G,KEY_J,KEY_M,KEY_R,KEY_F11][id]
-				if id in [1,2,3,4]:pause_game(false)
-				if id==7:
-					toggle_fullscreen()
-					return
+				pause_click(ui.button_at(e.position),e.position)
+				return
 			elif state=="moon":
 				key=KEY_R
 	else:return
@@ -239,25 +281,22 @@ func _input(e):
 			reset_run()
 		elif key==KEY_ENTER and power_rank+speed_rank==6:reset_run()
 		return
-	if key==KEY_ESCAPE:
-		if paused and ui.help_open:
-			ui.help_open=false
+	if key==KEY_ESCAPE or (paused and key==KEY_X):
+		if paused and (ui.help_open or ui.test_open):
+			ui.pause_close_panel()
+			save_run()
 			return
 		pause_game(not paused)
 		return
 	if key==KEY_M:
-		mute=not mute
-		music.stream_paused=mute
-		save_run()
+		pause_click(20)
 		return
 	if paused:
 		if key==KEY_ENTER:pause_game(false)
-		elif key==KEY_R:
-			if passed:
-				pause_game(false)
-				reward=true
-			elif confirm>0:reset_run()
-			else:confirm=3.
+		elif ui.help_open or ui.test_open:return
+		elif key==KEY_R:pause_click(3)
+		elif state=="town" and key in [KEY_B,KEY_T,KEY_TAB]:
+			change_page("body" if key==KEY_B else "guide" if key==KEY_T else "city")
 		return
 	if key in [1,KEY_E] and state=="town":
 		interact()
@@ -289,19 +328,12 @@ func _input(e):
 			expanded=true
 			selected_since=t
 	if key==KEY_V:
-		bench_hold_view=train==18 and third
-		bench_cam_blend=1.
-		bench_exit_t=0.
-		third=not third
-		inspect=false
-		cam_distance=0.
+		set_view((view_mode+1)%3)
 	if key==KEY_H:hud_on=not hud_on
 	if key==KEY_Q and state in ["town","moon"]:
-		inspect=not inspect
-		third=true
-		cam_distance=0.
+		set_view(0 if front else 1)
 	if key==KEY_R and state=="moon":reward=true
-	if key==KEY_TAB and state=="town" and freight<0:
+	if key==KEY_TAB and state=="town":
 		change_page("city")
 	if key==KEY_J and state=="town" and freight<0:
 		travel(0)
@@ -326,7 +358,7 @@ func relocate():
 	for i in [3,4,5]:
 		if stage<=i:continue
 		var o=things[i]
-		var goal=[Vector3(-7.24,0,-22.14),Vector3(11,1.6,-42),Vector3(-26,0,-55)][i-3]
+		var goal=[Vector3(-3.56,0,-23.31),Vector3(14.3,1.6,-49.),Vector3(-34,0,-76)][i-3]
 		var offset=goal-o.position
 		for row in lifts:
 			if row.item==o:row.bounds.position+=offset
@@ -393,6 +425,7 @@ func can_step_over(b):
 	# The giant can stride over curbside cars and low street furniture.
 	return size>5.5 and b.end.y<minf(.46*size,3.1)
 func move_player(dt):
+	if freight>=0 and courier.motion(dt):return
 	var axis=Vector3(int(keydown(KEY_D))-int(keydown(KEY_A)),0,int(keydown(KEY_S))-int(keydown(KEY_W)))
 	if axis.length()>0:
 		if auto_walk:end_route()
@@ -412,7 +445,14 @@ func move_player(dt):
 			destination=-1
 			var sight=nav_look-pos
 			yaw=atan2(-sight.x,-sight.z)
-			pitch=-.512 if nearby.get("k",-1) in [0,18] and desk<0 else (-.18 if desk<0 else .08)
+			var station_kind=nearby.get("k",-1)
+			pitch={0:-.512,18:-.512,10:-.703,11:-.432,12:-.432,13:-.432}.get(station_kind,-.18) if desk<0 else .08
+			if station_kind==0 and desk<0 and carried.is_empty():
+				# Arrive looking at the whole rack, with a manageable pair highlighted.
+				rack_row=nearby.row
+				rack_x=pos.x
+				var choice=standing_move if returning_to.is_empty() else bench_move
+				rack_pick=nearby.id-nearby.type+book.fitting_pair(choice,power)
 			if desk<0:message_t=0.
 		elif destination<0 and ((near_id==stage and (alt<0 or spot==alt)) or (stage==7 and pos.distance_to(target)<35)):
 			auto_walk=false
@@ -454,6 +494,8 @@ func move_player(dt):
 	pos.y=floor_y+jump_y
 	var radius_p=minf(.234*size*(1.+bulk*.32),1.46)
 	var travel=dir*dt*rate
+	if state=="town" and not auto_walk and freight<0 and train<0:
+		travel+=traffic.speed*dt
 	var count=maxi(1,ceili(travel.length()/.36))
 	for k in count:
 		pos+=travel/count
@@ -464,6 +506,8 @@ func move_player(dt):
 			for pair in obs:
 				if not pair[0].visible or (not engaged.is_empty() and pair[0]==engaged.root):continue
 				var box3=pair[1]
+				if pos.x<box3.position.x-radius_p or pos.x>box3.end.x+radius_p or pos.z<box3.position.z-radius_p or pos.z>box3.end.z+radius_p:continue
+				if pos.y>box3.end.y+.04:continue
 				if box3.position.y>pos.y+1.82*size or can_step_over(box3):continue
 				var n=Vector3(clampf(pos.x,box3.position.x,box3.end.x),0,clampf(pos.z,box3.position.z,box3.end.z))
 				var delta=Vector3(pos.x,0,pos.z)-n
@@ -473,13 +517,15 @@ func move_player(dt):
 					pos+=[Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK][index]*(distances[index]+radius_p)
 				elif delta.length_squared()<radius_p*radius_p:
 					pos+=delta.normalized()*(radius_p-delta.length())
-			pos.x=clampf(pos.x,-132,132)
-			pos.z=clampf(pos.z,-195,78)
+			pos.x=clampf(pos.x,-143,148)
+			pos.z=clampf(pos.z,-187,54)
 		else:
 			pos.x=clampf(pos.x,-78,78)
 			pos.z=clampf(pos.z,-78,78)
 
 func cancel():
+	effort_now={}
+	stalled=0.
 	if WORK.has(train):
 		popup_t=0.
 		selected_since=t
@@ -489,8 +535,12 @@ func cancel():
 		if k!=0:
 			engaged.move.transform=engaged.rest
 			if k in [11,12,13]:update_machine(engaged,0)
-			if k in [11,12,13]:
-				pos=engaged.at+Vector3(0,0,1.142)
+			if k in book.ADJUSTABLE and engaged.has("approach"):
+				# Return to the player's own viewing spot to make another adjustment.
+				pos=engaged.approach[0]
+				yaw=engaged.approach[1]
+				pitch=engaged.approach[2]
+				cam_distance=0.
 			if k==18:
 				selected_since=t
 				# Restore the safe approach side instead of leaving the player inside the bench.
@@ -510,6 +560,7 @@ func cancel():
 	combo=0
 
 func workout(dt):
+	iron_tick(dt,action>0.)
 	var start=queued
 	queued=false
 	if freight>=0:return
@@ -544,6 +595,7 @@ func workout(dt):
 			return
 		return_weights()
 		train=near_id
+		if train==4:sync_tree(power)
 		auto_rep=true
 		holdoff=false
 		active_side=spot
@@ -567,7 +619,7 @@ func workout(dt):
 		var delta=target_at(train)-pos
 		yaw=lerp_angle(yaw,atan2(-delta.x,-delta.z),minf(dt*10.,1.))
 		pitch=lerpf(pitch,[-.19,-.12,-.16,-.2,-.21,-.15,.012][train],minf(dt*7.,1.))
-	action+=dt/(PERIOD[train]*(1.-.12*speed_rank if train<7 else 1.))
+	action+=dt/(PERIOD[train]*(1.-.12*speed_rank if train<7 else 1.)*effort_now.get("pace",1.))
 	if not hit and action>=.43:
 		hit=true
 		strike()
@@ -584,6 +636,7 @@ func workout(dt):
 			cancel()
 		else:
 			combo+=1
+			if train==4:sync_tree(power)
 			sound("whoosh",-10.,randf_range(.87,1.14))
 
 func strike():
@@ -595,7 +648,11 @@ func strike():
 		sound("bonus",-2.,1.23)
 		return
 	total+=1
-	var gain=gain_for(train)+book.practice(train,false)
+	var gain=gain_for(train)+book.practice(active_move if train==4 else train,false,effort_now.get("gain",1.))
+	if train==4:
+		last_gain_group=book.EX[active_move][1][0]
+		last_gain_value=book.last_gain
+		pulse=1.
 	if train in [3,4,5]:
 		var original=side[active_side][0] if active_side>=0 else things[train]
 		for row in lifts:
@@ -638,6 +695,37 @@ func fall():
 		if collapse>2.44:o.position.y-=minf(1.,(collapse-2.44)/.65)*6.
 		if i==0 and u>.9:o.hide()
 
+# Hold the player and tumbling floors in one legible moving frame.
+func demolition_camera():
+	if collapse<0. or collapse>=3.15 or train==7 or state!="town":return
+	var reveal=smoothstep(0.,.31,collapse)*(1.-smoothstep(2.32,3.15,collapse))
+	var drift=smoothstep(0.,2.5,collapse)
+	var eye=Vector3(-10.-8.*drift,21.-5.*drift,-75.-9.*drift)
+	var centre=Vector3(0,18.7-13.1*drift,-121.).lerp(pos+Vector3.UP*size,.154)
+	var shot=Transform3D(Basis.IDENTITY,eye).looking_at(centre,Vector3.UP)
+	cam.transform=cam.transform.interpolate_with(shot,reveal)
+	cam.fov=lerpf(cam.fov,60.+6.*drift,reveal)
+	if reveal>.16:
+		viewmodel.hide()
+		hero.show()
+func impact_camera():
+	var mix=smoothstep(0.,.32,traffic.party)*(1.-smoothstep(1.06,1.35,traffic.party))
+	var follow=traffic.last_body.body.position+Vector3.UP*.68
+	if fp:
+		var aim=cam.transform.looking_at(follow,Vector3.UP)
+		cam.transform=cam.transform.interpolate_with(aim,mix*.84)
+	else:
+		var facing=signf(traffic.last_body.v)
+		var high=pos+Vector3.UP*minf(2.,size)
+		var eye=pos+Vector3(facing*6.71,3.29+size*.48,-traffic.last_body.push*.92)
+		eye.z=clampf(eye.z,traffic.last_body.z-1.14,traffic.last_body.z+1.14)
+		var limit=boom_limit(high,eye,size)
+		eye=high+high.direction_to(eye)*minf(high.distance_to(eye),limit)
+		var aim=high.lerp(follow,.338)
+		var pose=Transform3D(Basis.IDENTITY,eye).looking_at(aim,Vector3.UP)
+		cam.transform=cam.transform.interpolate_with(pose,mix)
+		cam.fov=lerpf(cam.fov,70.,mix)
+
 func orbit_mode():
 	outer.show()
 	town.hide()
@@ -655,6 +743,7 @@ func cosmos(dt):
 	flight+=dt
 	if state=="rise":
 		var start=pos+Vector3.UP*(flight*flight*41.)
+		cam.near=clampf(.08+flight*flight*.16,.08,.8)
 		hero.position=start
 		hero.rotation.y=PI+.44+sin(flight*3.)*.28
 		var zoom=size*(.64+flight*.448)
@@ -838,6 +927,11 @@ func _process(delta):
 			choose()
 			workout(dt)
 		camera(dt)
+		demolition_camera()
+		if state=="town" and traffic.recoil>0. and train<0:
+			cam.rotation.z+=sin(traffic.recoil*PI*1.25)*.21
+		if state=="town" and traffic.party>0. and traffic.last_body!=null and train<0 and not auto_walk:
+			impact_camera()
 	else:cosmos(dt)
 	animate()
 	after_pose()
@@ -859,6 +953,7 @@ func extras():
 	var city=town.get_child(0)
 	for i in 4:
 		var p=[Vector3(-9.417,0,-46.74),Vector3(9.417,0,-20.68),Vector3(-12.6,1.6,-47.),Vector3(12.6,1.6,-47.)][i]
+		if i<2:p=city.get_node("Parked"+("W" if i==0 else "E")+"_2").position
 		var item=city.get_node("Parked"+("W" if i==0 else "E")+"_2") if i<2 else part(town,"Oak",p)
 		if i>=2:obs.append([item,AABB(p-Vector3(.55,1.6,.55),Vector3(1.1,6,1.1))])
 		var sign=node(town,p)
@@ -877,7 +972,7 @@ func build_route():
 	if destination<0 and near_id==stage and (alt<0 or spot==alt):return
 	var nav=AStarGrid2D.new()
 	var res=2 if destination>=0 else 1
-	nav.region=Rect2i(-133*res,-196*res,267*res,276*res)
+	nav.region=Rect2i(-143*res,-187*res,291*res+1,241*res+1)
 	nav.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	nav.update()
 	var pad=.39 if destination>=0 else minf(.24*size*(1.+bulk*.32),1.47)+.21
@@ -910,13 +1005,14 @@ func begin_club(st):
 	if st.k in [0,18]:
 		if carried.is_empty():return
 	elif not carried.is_empty():return_weights()
+	if st.k in book.ADJUSTABLE:st.approach=[pos,yaw,pitch]
 	engaged=st
 	train=st.k
 	active_move=routine(st)
 	auto_rep=true
 	auto_walk=false
 	inspect=false
-	action=.026
+	action=0.
 	hit=false
 	workout_timer=0.
 	cam_distance=0.
@@ -945,19 +1041,42 @@ func begin_club(st):
 func club_rep(dt):
 	workout_timer+=dt
 	var k=train
+	if action==0. and stalled==0.:
+		if k in book.ADJUSTABLE and iron.busy(engaged):
+			effort_now={}
+			return
+		effort_now=effort_for(active_move,engaged.kg,power)
+		if effort_now.grade>0:sound("effort",-9.,.76)
 	if k==18:
 		bench_angle=move_toward(bench_angle,incline(active_move),dt*5.2)
 		engaged.move.rotation.x=-bench_angle
+	if effort_now.grade==2:
+		# A short failed pull never consumes a rep, energy or a shop effect.
+		var previous=stalled
+		stalled+=dt/.84
+		action=.197*smoothstep(0.,.42,stalled)*(1.-smoothstep(.66,1.,stalled))
+		if previous<.52 and stalled>=.52:
+			shake=.029
+			sound("plate",-6.,.71)
+		if stalled>=1.:
+			var weak=effort_now.weak
+			var strain=effort_now.ratio>=1.19
+			if strain:
+				sore_group=weak
+				sore_left=3.
+			cancel()
+			say(book.SHORT_GROUP[weak]+("拉伤 3 秒" if strain else "使不上劲")+"  ·  换轻一点",1.65)
+		return
 	var period={0:.642,1:.941,2:.374,10:.891,11:.771,12:.746,13:.784,17:.815,18:.939}[k]*(1.-speed_rank*.12)
 	if k==0:period+=engaged.kg*.004
 	if k==2:pos.z=engaged.at.z+.32+size*1.065
 	if k!=0:yaw=lerp_angle(yaw,0.,minf(1.,dt*22))
-	action+=dt/period
+	action+=dt/(period*effort_now.pace)
 	if action>=.427 and not hit:
 		hit=true
 		total+=1
 		gym_reps+=1
-		var extra=book.practice(active_move,true,1.+engaged.kg*.007 if k in [0,18] else 1.)
+		var extra=book.practice(active_move,true,effort_now.gain)
 		last_gain_group=book.EX[active_move][1][0]
 		last_gain_value=book.last_gain
 		pulse=1.
@@ -966,6 +1085,7 @@ func club_rep(dt):
 		var gain=2
 		if k in [0,18]:gain=[2,2,2,2,3][engaged.type]
 		elif k in [1,10] and engaged.kg>=100:gain=3
+		elif k in [11,12,13] and engaged.kg>=55:gain=3
 		var prev=power
 		if power<165:power=mini(165,power+ceili(gain*(1.+power_rank*.2))+extra)
 		popup="+%d"%(power-prev) if power>prev else "+1 次"
@@ -993,7 +1113,7 @@ func club_rep(dt):
 					active_move=next
 					combo=0
 					popup_t=0.
-			action=fmod(action,1.)
+			action=0.
 			hit=false
 			sound("whoosh",-11.,1.25 if k==2 else .95)
 
@@ -1002,6 +1122,7 @@ var nav_point=Vector3.ZERO
 var nav_look=Vector3.ZERO
 var nav_title=""
 var baseline=false
+var studio_manual=false
 var fresh=Plan.new()
 var notice=""
 var drag=false
@@ -1013,11 +1134,14 @@ var auto_tip=0.
 func change_page(next):
 	if train>=0:cancel()
 	bench_hold_view=false
-	if next!="":
+	# A read-only page leaves the active walk or drive intact.
+	if next!="" and next not in ["city","guide","body"]:
 		auto_walk=false
 		destination=-1
 		inspect=false
 		walking=false
+	if page=="city" or next=="city":ui.city_open(next=="city")
+	ui.menu_mouse=Vector2(-100,-100)
 	presses.clear()
 	queued=false
 	page=next
@@ -1028,7 +1152,9 @@ func change_page(next):
 	drag=false
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if next!="" else Input.MOUSE_MODE_CAPTURED
 	if next in ["intro","body"]:
+		walking=false
 		turntable=.26
+		studio_manual=false
 		studio.show()
 		studio_view(0.)
 	else:
@@ -1039,7 +1165,7 @@ func change_page(next):
 			animate()
 	if next=="":save_run()
 func studio_view(dt):
-	if not drag:turntable+=dt*(.28 if page=="body" else .13)
+	if not drag and not studio_manual:turntable+=dt*(.28 if page=="body" else .13)
 	hero.visible=true
 	viewmodel.hide()
 	hero.position=Vector3(0,studio_y,0)
@@ -1047,7 +1173,8 @@ func studio_view(dt):
 	hero.scale=Vector3.ONE
 	cam.fov=36
 	cam.near=.042
-	var factor=1. if baseline else maxf(1.,1.+(book.amount(book.best_group())-1.15)*.115)
+	# Preserve framing and angle across the before/after comparison.
+	var factor=maxf(1.,1.+(book.amount(book.best_group())-1.15)*.115)
 	cam.position=Vector3(-1.34*factor,studio_y+1.099,-4.11*factor)
 	cam.rotation=Vector3(-.052,PI,0)
 	if baseline:
@@ -1062,12 +1189,22 @@ func studio_view(dt):
 	else:animate()
 func page_event(e):
 	if e is InputEventMouseMotion:
-		if drag:turntable+=e.relative.x*.014
+		if page in ["body","guide"]:ui.menu_mouse=e.position
+		if page=="city":ui.city_event(e)
+		elif drag:turntable+=e.relative.x*.014
 		return
 	if e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode in [KEY_ESCAPE,KEY_B,KEY_ENTER,KEY_SPACE,KEY_TAB]:change_page("")
+		if page in ["body","guide","city"] and e.keycode in [KEY_B,KEY_T,KEY_TAB]:
+			var dest="body" if e.keycode==KEY_B else "guide" if e.keycode==KEY_T else "city"
+			change_page("" if page==dest else dest)
+		elif e.keycode in [KEY_ESCAPE,KEY_B,KEY_ENTER,KEY_SPACE,KEY_TAB]:change_page("")
 		return
 	if not e is InputEventMouseButton:return
+	if page=="city" and e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		if e.pressed and e.button_index==MOUSE_BUTTON_LEFT and (ui.within(e.position,1168,39,66,47) or ui.within(e.position,1034,43,111,38)):
+			change_page("")
+		else:ui.city_event(e)
+		return
 	if not e.pressed:
 		drag=false
 		return
@@ -1076,33 +1213,34 @@ func page_event(e):
 		change_page("")
 		return
 	if e.button_index!=1:return
-	if page=="city":
-		ui.city_at(p)
+	if page in ["body","guide"] and ui.handbook_tab(p)!="":
+		if page!=ui.handbook_tab(p):change_page(ui.handbook_tab(p))
 		return
 	if page in ["body","intro"]:
 		if page=="intro":
 			change_page("")
 		elif p.x<504:
-			if p.y>605:
-				if p.x<253:turntable+=PI
-				else:baseline=not baseline
-			else:drag=true
-		elif p.y>608:
-			if p.x<850:travel(book.recommend())
-			else:change_page("")
-		else:
+			studio_manual=true
+			if ui.within(p,61,626,178,50):turntable+=PI
+			elif ui.within(p,261,626,184,50):baseline=not baseline
+			elif p.y<605:drag=true
+		elif ui.within(p,871,615,309,62):change_page("")
+		elif freight<0:
+			if ui.within(p,545,615,295,62):
+				travel(book.recommend())
+				return
 			var idx=ui.body_row(p)
 			if idx>=0:travel(book.for_group(idx))
 		return
 	if page=="guide":
 		var idx=ui.guide_pick(p)
-		if idx>=0:travel(idx)
+		if idx>=0 and freight<0:travel(idx)
 		return
 	if page=="market":
 		var idx=ui.offer_pick(p)
 		if idx<0:return
 		if desk>=2:
-			dispatch(idx%2+(2 if desk==2 else 0),idx>=2)
+			dispatch(idx)
 		else:
 			var id=idx+4*desk
 			notice=book.buy(id)
@@ -1163,9 +1301,24 @@ func update_context(dt):
 	if not returning_to.is_empty() and not auto_walk and nearby.get("k",-1)!=0:
 		returning_to={}
 func wheel_input(dir):
-	if freight>=0 or desk>=0 or not hot_object.is_empty() or auto_walk or (train<0 and near_id==stage and stage>=3):return false
+	if freight>=0 or desk>=0 or auto_walk:return false
+	var log_lift=train==4 or (train==22 and grab.kind==4)
+	if train<0:
+		log_lift=hot_object.get("kind",-1)==4 or (hot_object.is_empty() and near_id==4 and stage==4)
+	if log_lift:
+		book.tree_move=book.TREES[posmod(book.TREES.find(book.tree_move)+dir,3)]
+		selected_since=t
+		sound("whoosh",-13.,1.36)
+		save_run()
+		return true
+	if not hot_object.is_empty() or (train<0 and near_id==stage and stage>=3):return false
 	var k=context_kind()
-	if k==0 and carried.is_empty():
+	if k in book.ADJUSTABLE:
+		var st=engaged if train>=0 else nearby
+		if iron.request(st,dir):save_run()
+		selected_since=t
+		return true
+	elif k==0 and carried.is_empty():
 		step_weight(dir,pos)
 	elif not carried.is_empty() and k in [0,18]:
 		if k==18:bench_move=book.BENCH[posmod(book.BENCH.find(bench_move)+dir,4)]
@@ -1176,6 +1329,15 @@ func wheel_input(dir):
 	return true
 func take_pair(st):
 	if not carried.is_empty() or not st.move.visible:return
+	if not book.can_carry(st.kg,power):
+		reject_pair(st)
+		shake=.016
+		sound("plate",-6.,.69)
+		var suggestion=5
+		for kg in book.PAIRS:
+			if book.can_carry(kg,power) and effort_for(standing_move,kg,power).grade<2:suggestion=kg
+		say("前臂握不住  ·  试试 %d kg"%suggestion,1.38)
+		return
 	carried=st
 	carried.move.hide()
 	rack_pick=-1
@@ -1245,6 +1407,13 @@ func travel(id):
 		nav_look=selection.bounds.get_center()
 		nav_point=approach(selection)
 		nav_title=selection.label
+	elif id>=104:
+		var index=district.poi.find_custom(func(a):return int(a.id)==id)
+		if index<0:return
+		var place=district.poi[index]
+		nav_point=Vector3(place.x,0,place.z)
+		nav_title=place.name
+		nav_look=Vector3(place.look[0],0,place.look[1])
 	elif id>=100:
 		nav_point=STOPS[id-100]
 		nav_title=SERVICES[id-100]
@@ -1277,11 +1446,11 @@ func travel(id):
 	target=nav_point
 	build_route()
 func nearest_work():
-	return 102 if pos.x>0 and power>=32 else 103
+	return 102 if pos.x>0 else 103
 func interact():
 	if page!="" or state!="town" or paused:return
 	if freight>=0:
-		ship_nav()
+		courier.handle()
 		return
 	if train>=0:
 		cancel()
@@ -1305,79 +1474,42 @@ func interact():
 			return
 	queued=true
 
-func offer(id,rent):
-	var row=book.JOBS[id]
-	var units=row[3]
-	var cap=mini(units,floori(float(book.mass_limit())/row[4]))
-	var trips=1 if rent else ceili(float(units)/maxi(1,cap))
-	var cost=ceili(row[2]*.5) if rent else 0
-	var speed=6.35 if rent else (4.31+minf(4.,book.peak*.043))*book.pace()
-	var enough=(rent and id!=3) or (not rent and cap>0 and power>=row[1])
-	return {"rent":rent,"qty":units,"loaded":units if rent else cap,"cost":cost,"pay":row[2]-cost,"speed":speed,"trips":trips,"eligible":enough,"next":[0,1,1,0][id],"clock":0.,"back":false}
-func dispatch(idx,rent):
-	var row=book.JOBS[idx]
-	var bill=offer(idx,rent)
-	if not bill.eligible:
-		notice=("这辆车就是货！" if rent else "力量 %d / %d    载重 %d / %d kg"%[power,row[1],book.mass_limit(),row[4]])
-		return
-	delivery_from=desk
-	waybill=bill
-	drop_at=bill.next
-	freight=idx
+var last_slip={}
+func offer(id):
+	return courier.info(self,id)
+func dispatch(idx):
+	if freight>=0 or idx not in ([2,3] if desk==2 else [0,1,4]):return
 	return_weights()
+	courier.start(self,idx)
 	change_page("")
-	sound("iron",-4.,.83)
-	face_stop()
-func face_stop():
-	var toward=STOPS[drop_at]-pos
-	yaw=atan2(-toward.x,-toward.z)
-	pitch=-.144
-	message_t=0.
+	sound("iron",-8.,1.24)
+func restore_order(saved):
+	if typeof(saved)!=TYPE_DICTIONARY or saved.get("idx",-1) not in [0,1,2,3,4]:return
+	courier.start(self,saved.idx,saved)
 func ship_nav():
-	destination=drop_at+100
-	nav_point=STOPS[drop_at]
-	nav_title=SERVICES[drop_at]
-	nav_look=facilities[drop_at].position
-	target=nav_point
-	auto_walk=true
-	auto_tip=0.
-	build_route()
-func clear_cargo():
-	auto_walk=false
-	destination=-1
+	if freight>=0:courier.navigate()
+func clear_cargo(persist=true):
+	courier.finish()
 	freight=-1
 	drop_at=-1
+	delivery_from=-1
 	waybill={}
-	truck.hide()
+	if persist:save_run()
 func arrivals(dt):
 	receipt=maxf(receipt-dt,0.)
 	for j in 4:
 		var ring=depot_rings[j]
-		var c=(1.06+.051*sin(t*4.)) if j!=drop_at else 1.58+.08*sin(t*5)
+		var c=1.06+.051*sin(t*4.)
 		ring.scale=Vector3(c,.31,c)
-	if freight<0:return
-	waybill.clock+=dt
-	if desk!=drop_at:return
-	if waybill.back:
-		drop_at=waybill.next
-		waybill.back=false
-	elif waybill.qty>waybill.loaded:
-		waybill.qty-=waybill.loaded
-		drop_at=delivery_from
-		waybill.back=true
-	else:
-		var wage=book.earn(freight,waybill.pay,not waybill.rent)
-		last_earn=("油费租金 −%d"%waybill.cost if waybill.rent else ["腿脚更快了","前臂和背更强了","练背还能拿钱","拖车费已到账"][freight])+"  ·  %.1f 秒"%waybill.clock
-		clear_cargo()
-		receipt=3.5
-		sound("bonus",-3.,1.12)
-		say("完工！  净赚 ¥%d"%wage,2.8)
-		advance_gym()
-		save_run()
-		return
-	face_stop()
-	sound("plate")
-	if auto_walk:ship_nav()
+	if freight<0 or not courier.advance(dt):return
+	last_slip=courier.slip()
+	var movement_kind=0 if freight==4 else freight
+	book.earn(movement_kind,last_slip.pay,not waybill.rent)
+	clear_cargo(false)
+	receipt=7.
+	sound("bonus",-3.,1.12)
+	advance_gym()
+	save_run()
 
 const TYPES=["路边小物","公园长椅","路灯信号灯","小镇汽车","连根拔树","整楼推举","热心陪练","健身房本馆"]
 const NEEDS=[0,14,24,56,85,165,40,305]
@@ -1397,12 +1529,17 @@ func index_town():
 		if not o is MeshInstance3D:continue
 		var n=str(o.name)
 		if n.begins_with("Block") or n.begins_with("building"):
-			store_item(o,5,"居民楼" if n.begins_with("Block") else "海景公寓")
+			store_item(o,5,district.tags.get(n,"住宅楼"))
 			if n.begins_with("building"):add_body(o)
 		elif n.begins_with("Tree") or n.begins_with("Pine"):store_item(o,4,"行道树")
 		elif n.begins_with("Lamp") or n.begins_with("streetlight"):store_item(o,2,"路灯")
 		elif n.begins_with("trafficlight"):store_item(o,2,"红绿灯")
-		elif n.begins_with("Parked") or n.begins_with("car_"):store_item(o,3,"警车" if "police" in n else "小汽车")
+		elif n.begins_with("Parked") or n.begins_with("car_"):store_item(o,3,"警车" if "police" in n else "救护车" if n=="ParkedAmb" else "小汽车")
+		elif n.begins_with("Scooter"):store_item(o,1,"电动车")
+		elif n.begins_with("BusStop"):store_item(o,2,"公交站亭")
+		elif n.begins_with("Post"):store_item(o,2,"指路牌")
+		elif n.begins_with("Kiosk"):store_item(o,1,"水果摊")
+		elif n.begins_with("Table"):store_item(o,1,"乒乓球台")
 		elif n.begins_with("bench"):store_item(o,1,"公园长椅")
 		elif n.begins_with("firehydrant"):store_item(o,0,"消防栓")
 		elif n.begins_with("bush"):store_item(o,0,"盆栽本人")
@@ -1416,58 +1553,79 @@ func index_town():
 		var row=store_item(things[i],i,["黄色出租车","老橡树","五星旅馆"][i-3])
 		row.main=i
 	for j in [2,3]:store_item(side[j][0],4,"街角橡树")
-	for i in 16:make_runner(i)
+	var wardrobe=preload("res://neighbours.glb").instantiate()
+	for o in wardrobe.get_children():
+		var material=o.mesh.surface_get_material(0)
+		material.vertex_color_use_as_albedo=true
+		material.vertex_color_is_srgb=false
+		neighbours[o.name]=o.mesh
+	wardrobe.free()
+	for i in 34:make_runner(i)
+	traffic.setup(self)
 	var count=[]
 	for i in 8:count.append(lifts.filter(func(v):return v.kind==i).size())
 	print("OBJECTS ",lifts.size()," ",count)
+var neighbours={}
+func lane_for_person(original,across):
+	# Sidewalk is 6 m long, with personal space at either end.
+	var span=Vector3(6.97,1.77,.92) if across else Vector3(.92,1.77,5.84)
+	var normal=Vector3.BACK if across else Vector3.RIGHT
+	var lateral=Vector3.RIGHT if across else Vector3.BACK
+	for tangent in [0.,3.62,-3.62,7.9,-7.9]:
+		for away in [0.,.88,-.88,1.91,-1.91,3.01,-3.01,4.1,-4.1,5.,-5.,6.3,-6.3]:
+			var p=original+normal*away+lateral*tangent
+			var path=AABB(p-Vector3(span.x*.5,0,span.z*.5),span)
+			if absf(p.z+56.)<7.2 or absf(p.z+106.)<5.:continue
+			var valid=true
+			for pair in obs:
+				if path.intersects(pair[1]):
+					valid=false
+					break
+			for c in citizens:
+				if absf(c[3].x-p.x)<span.x and absf(c[3].z-p.z)<span.z:valid=false
+			if valid:return p
+	return original
 func make_runner(i):
 	var root=node(town)
-	var c=["ffc23c","04adb3","ed6350","9e6ef5","357ee7","5ac673"][i%6]
-	var skin=["edaa74","a76644","ffd1a1"][i%3]
+	var skin=str(i%8)
 	var torso=node(root)
-	var hair=["512b2e","1e2035","672c18","e59c35"][i%4]
-	box(torso,0,1.079,0,.463,.572,.275,c)
-	box(torso,0,.87,0,.466,.064,.279,CHALK)
-	box(torso,0,1.536,0,.359,.38,.331,skin)
-	box(torso,0,1.733,.011,.399,.123,.364,hair)
-	box(torso,0,1.594,.109,.387,.205,.118,hair)
-	if i%3!=1:
-		box(torso,0,1.79,0,.396,.095,.374,c)
-		box(torso,0,1.729,-.215,.41,.047,.19,c)
-	else:box(torso,0,1.82,.08,.275,.16,.245,hair)
-	for s in [-1,1]:box(torso,s*.078,1.553,-.169,.043,.062,.017,INK)
-	box(torso,0,1.451,-.176,.102,.023,.019,CHALK)
+	var form=node(torso)
+	mesh(form,neighbours["Body"+skin],Vector3.ZERO,Vector3.ONE)
 	var limbs=[]
 	for s in [-1,1]:
-		var arm=node(torso,Vector3(.292*s,1.306,0))
-		box(arm,0,-.245,0,.12,.49,.139,skin)
-		box(arm,0,-.099,0,.159,.223,.166,c)
-		var leg=node(torso,Vector3(.123*s,.838,0))
-		box(leg,0,-.366,0,.176,.745,.217,INK)
-		box(leg,0,-.753,-.037,.197,.143,.308,CHALK)
+		var arm=mesh(form,neighbours["Arm"+skin],Vector3(.287*s,1.271,0),Vector3.ONE)
+		arm.rotation.z=s*.061
+		var leg=mesh(form,neighbours["Leg"+skin],Vector3(.121*s,.833,0),Vector3.ONE)
 		limbs.append_array([arm,leg])
-	shadow(root,0,0,.98,.69,.122)
-	var start=Vector3((-1. if i%2==0 else 1.)*(6.26 if i<8 else 10.25),.083,[-19.,-26.,-36.,-43.,-52.,-63.,-74.,-88.][i/2])
-	var row=store_item(root,6,["热心陪练","附近的教练","举重爱好者"][i%3],AABB(start-Vector3(.28,0,.23),Vector3(.56,1.83,.46)))
+	form.scale=Vector3.ONE*(.926+(i%5)*.029)
+	shadow(root,0,0,.888,.67,.071)
+	var centres=[Vector2(6.02,-23),Vector2(12.,-30.72),Vector2(5.85,-39),Vector2(8.7,-77),Vector2(29,-26.7),Vector2(45,-69),Vector2(69,-67.9),Vector2(81,-67.8),Vector2(96,-98),Vector2(85,-114),Vector2(41,-118),Vector2(27,-134),Vector2(119,-32.),Vector2(69,-32.18),Vector2(111,21.84),Vector2(97,19.2),Vector2(31.,31.87)]
+	var pair=centres[i/2]
+	var start=Vector3((-1. if i%2==0 else 1.)*pair.x,.053,pair.y)
+	start=lane_for_person(start,i>=8)
+	root.position=start
+	var row=store_item(root,6,["热心陪练","跑团领队","爬楼达人","晨跑搭子","骑行教练","长跑爱好者","热身搭子","扛铃教练"][i%8],AABB(start-Vector3(.28,0,.23),Vector3(.56,1.83,.46)))
 	citizens.append([row,torso,limbs,start,i])
 func city_tick(dt):
 	chatter=null
-	var u=fmod(t*5.5,107.)
-	delivery_bike.visible=train!=22 and train!=5 and freight<0
-	delivery_bike.position=Vector3(2.94 if u<53.5 else -2.94,.014,-19.-minf(u,107.-u))
-	delivery_bike.rotation.y=0. if u<53.5 else PI
+	traffic.tick(dt)
 	for data in citizens:
 		var row=data[0]
 		var i=data[4]
 		if row==grab:continue
 		var actor=row.item
-		actor.visible=not (actor in cutaway or (train==22 and (pos.distance_to(actor.position)<6.5 or grab.kind==7)))
+		actor.visible=not (actor in cutaway or (train==22 and (pos.distance_to(actor.position)<6.5 or grab.kind==7))) and actor.position.distance_squared_to(pos)<9000.
 		var phase=t*(.33+i%3*.035)+i*1.64
 		var face=cos(phase)
-		actor.position=data[3]+Vector3(0,0,sin(phase)*3.64)
+		var across=i>=8
+		var offset=(Vector3.RIGHT if across else Vector3.BACK)*sin(phase)*(3.07 if across else 2.44)
+		actor.position=data[3]+offset
+		if actor.visible:
+			actor.position=traffic.separate(row,actor.position,clampf(.243*size,.25,1.39)+.324)
 		row.bounds.position=actor.position-Vector3(.28,0,.23)
+		if not actor.visible:continue
 		var gap=actor.position.distance_to(pos)
-		actor.rotation.y=atan2(actor.position.x-pos.x,actor.position.z-pos.z) if gap<4.4 else (PI if face>0 else 0.)
+		actor.rotation.y=atan2(actor.position.x-pos.x,actor.position.z-pos.z) if gap<4.4 else (PI if face>0 else 0.)+(.5*PI if across else 0.)
 		var elev=.025*absf(sin(phase*16.))
 		data[1].position.y=elev
 		for j in 4:data[2][j].rotation.x=[1,-1,-1,1][j]*sin(phase*16.)*.47*absf(face)
@@ -1475,34 +1633,51 @@ func city_tick(dt):
 		if gap<4.4 and power>24:
 			data[2][0].rotation.z=-2.5+.31*sin(t*9.)
 			data[1].position.y+=absf(sin(t*5.))*.095
-		else:data[2][0].rotation.z=0.
+		else:data[2][0].rotation.z=-.061
 func ground_gap(row):
-	var b=row.bounds
+	var b=contact_area(row)
 	return Vector2(pos.x-clampf(pos.x,b.position.x,b.end.x),pos.z-clampf(pos.z,b.position.z,b.end.z)).length()
+func contact_area(row):
+	# For props whose crown extends over a roof, route to the trunk at ground level.
+	if row.kind==4:
+		var p=row.item.global_position
+		return AABB(Vector3(p.x-.39,0,p.z-.39),Vector3(.78,4.,.78))
+	if str(row.item.name).begins_with("Lamp") or str(row.item.name).begins_with("Post"):
+		var p=row.item.global_position
+		return AABB(Vector3(p.x-.272,0,p.z-.272),Vector3(.544,4.,.544))
+	return row.bounds
 func approach(row):
-	var b=row.bounds
+	var b=contact_area(row)
 	var c=b.get_center()
 	var best=1e10
 	var out=Vector3.ZERO
-	for offset in [0.,-1.89,1.89,-3.5,3.5]:
+	for offset in [0.,-.95,.95,-1.89,1.89,-3.5,3.5,-6.,6.]:
+		if absf(offset)>maxf(b.size.x,b.size.z)*.5+1.5:continue
 		for dir in [Vector3.FORWARD,Vector3.BACK,Vector3.RIGHT,Vector3.LEFT]:
 			var q=c+dir*(absf(dir.dot(b.size))*.5+1.38)+Vector3(dir.z,0,-dir.x)*offset
 			q.y=.51
-			if absf(q.x)>131 or q.z>77 or q.z< -194 or nearest_desk(q)>=0:continue
+			if q.x< -142 or q.x>147 or q.z>53 or q.z< -186 or nearest_desk(q)>=0:continue
+			if absf(q.x)<13.72 and absf(q.z)<12.64:continue
+			var rank=q.distance_to(pos)+absf(offset)*1.21
+			if rank>=best:continue
+			var grid=Vector3(roundf(q.x*2.)*.5,q.y,roundf(q.z*2.)*.5)
+			var foot=Vector3(clampf(q.x,b.position.x,b.end.x),.51,clampf(q.z,b.position.z,b.end.z))
 			var blocked=false
 			for pair in obs:
-				if pair[0].visible and pair[1].grow(.49).has_point(q):
+				var shape=pair[1]
+				if shape.position.y>2.08 or not pair[0].visible:continue
+				if shape.grow(.462).has_point(grid) or shape.grow(.39).has_point(q) or (pair[0]!=row.item and shape.intersects_segment(q,foot)!=null):
 					blocked=true
 					break
-			if not blocked and q.distance_to(pos)+absf(offset)*2<best:
+			if not blocked:
 				out=q
-				best=q.distance_to(pos)+absf(offset)*2
+				best=rank
 	return out
 func find_nearest(which):
 	var best=1e8
 	var found={}
 	for row in lifts:
-		if row.kind!=which or row.has("main"):continue
+		if row.kind!=which or row.has("main") or row.has("moving"):continue
 		var dist=ground_gap(row)
 		if dist<best and approach(row)!=Vector3.ZERO:
 			found=row
@@ -1510,6 +1685,7 @@ func find_nearest(which):
 	return found
 func find_object():
 	hot_object={}
+	if traffic.recoil>0. or traffic.party>0.:return
 	if train>=0 or freight>=0 or desk>=0 or auto_walk or (absf(pos.x)<13. and absf(pos.z)<12.03):return
 	if stage==7 and near_id==7:return
 	if not focus_stock.is_empty() and ground_gap(focus_stock)<(8. if focus_stock.kind==6 else 3.5):
@@ -1518,6 +1694,7 @@ func find_object():
 	if priority and near_id==stage:return
 	var best=999.
 	for row in lifts:
+		if row.has("airborne") or not row.item.visible:continue
 		if row.has("main") and stage<=row.main:continue
 		if row.kind==7 and pos.z<0 and absf(pos.x)<3.4:continue
 		var gap=ground_gap(row)
@@ -1542,7 +1719,6 @@ func pick_object(row):
 	action=0.
 	hit=false
 	combo=0
-	lift_prev=third
 	third=true
 	inspect=false
 	cam_distance=0.
@@ -1550,6 +1726,9 @@ func pick_object(row):
 	var pivot_point=row.bounds.get_center()
 	pivot_point.y=row.bounds.position.y
 	joint=pivot_point
+	if row.kind==4:
+		sync_tree(power)
+		joint.y+=row.bounds.size.y*(.238 if row.item.mesh==kit["Oak"] else .151)
 	row.rest=main.global_transform
 	row.extra=[]
 	for o in row.nodes:row.extra.append(o.global_transform)
@@ -1568,21 +1747,28 @@ func put_down():
 		if is_instance_valid(grab.nodes[j]):grab.nodes[j].global_transform=grab.extra[j]
 	if grab.kind==6:
 		for kid in grab.item.get_children():kid.show()
-	third=lift_prev
+	third=view_mode!=0
 	cam_distance=0.
 	grab={}
 func lift_tick(dt):
-	action+=dt/((1.+.063*grab.kind)*(1.-speed_rank*.12))
+	action+=dt/((1.+.063*grab.kind)*(1.-speed_rank*.12)*effort_now.get("pace",1.))
 	if action>.43 and not hit:
 		hit=true
 		total+=1
 		var kind=grab.kind
 		book.lifted[grab.key]=grab.label
-		book.note(ELBOWS[kind],5.8)
-		book.note(5,2.3)
+		var bonus=0
+		if kind==4:
+			bonus=book.practice(active_move,false,effort_now.gain)
+			last_gain_group=book.EX[active_move][1][0]
+			last_gain_value=book.last_gain
+			pulse=1.
+		else:
+			book.note(ELBOWS[kind],5.8)
+			book.note(5,2.3)
 		var old=power
 		var end=55 if stage<3 else 360
-		if power<end:power=mini(end,power+ceili([1,2,3,5,9,16,4,19][kind]*(1.+.2*power_rank)))
+		if power<end:power=mini(end,power+ceili([1,2,3,5,9,16,4,19][kind]*(1.+.2*power_rank))+bonus)
 		advance_gym()
 		while stage>=3 and stage<6 and power>=LIMIT[stage+1]:
 			stage+=1
@@ -1596,10 +1782,11 @@ func lift_tick(dt):
 		action-=1.
 		combo+=1
 		hit=false
+		if grab.kind==4:sync_tree(power)
 func after_pose():
 	spotlight.visible=not hot_object.is_empty() and state=="town" and train<0 and desk<0
 	if spotlight.visible:
-		var rc=hot_object.bounds
+		var rc=contact_area(hot_object)
 		var foot=rc.get_center()
 		var radius=clampf(maxf(rc.size.x,rc.size.z)*.62,.59,2.65)
 		if hot_object.kind in [5,7]:
@@ -1612,6 +1799,9 @@ func after_pose():
 	var mid=(body.GloveL.global_position+body.GloveR.global_position)*.5
 	var v=mid+Vector3.UP*.025*size
 	var tr=Transform3D(Basis(Vector3.UP,sin(action*TAU)*.046),v)*Transform3D(Basis.IDENTITY,-joint)
+	if grab.kind==4:
+		var axes=hero.global_basis.orthonormalized()
+		tr=Transform3D(axes*log_basis(sin(action*PI)),mid+axes*log_offset())*Transform3D(Basis.IDENTITY,-joint)
 	grab.item.global_transform=tr*grab.rest
 	for j in grab.nodes.size():grab.nodes[j].global_transform=tr*grab.extra[j]
 	var look=lift_frame()
@@ -1624,12 +1814,21 @@ var lift_angle=0.
 var cutaway=[]
 func lift_frame():
 	var span=grab.bounds.size
+	if grab.kind==4:
+		var distance=maxf(3.47*size,span.y*(.81 if front else .94))
+		var height=size*(2.43 if view_mode==2 else 1.56)+(.32 if view_mode==2 else .23)*span.x
+		var center=pos+Vector3.UP*(size*1.175+.079*span.y)
+		var lateral=Vector3.RIGHT.rotated(Vector3.UP,lift_angle)
+		center+=lateral*span.y*(.158 if view_mode==2 else -.158)
+		return [pos+Vector3(0,height,distance).rotated(Vector3.UP,lift_angle),center]
 	var high=span.y+size*2.21
 	var dist=maxf(high*1.43,maxf(span.x,span.z)*1.12+high*.79)
 	var aim=pos+Vector3.UP*(high*.61 if grab.kind==7 else high*.51)
-	var eye=pos+Vector3(0,1.04*size,dist).rotated(Vector3.UP,lift_angle)
+	var eye=pos+Vector3(0,high*.76 if view_mode==2 else 1.04*size,dist).rotated(Vector3.UP,lift_angle)
 	return [eye,aim]
 func choose_lift_angle():
+	for obj in cutaway:obj.show()
+	cutaway.clear()
 	var best=10000.
 	var result=0.
 	var hide_list=[]
@@ -1653,7 +1852,7 @@ func choose_lift_angle():
 			hide_list=hit_list
 		if best<.01:break
 	lift_angle=result
-	yaw=lift_angle+PI-.39
+	yaw=lift_angle+(.32 if view_mode==2 else PI-.12 if front else PI-.39)
 	for row in hide_list:
 		if row.kind==7:continue
 		for obj in [row.item]+row.nodes:

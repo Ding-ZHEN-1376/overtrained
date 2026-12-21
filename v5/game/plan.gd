@@ -18,11 +18,22 @@ const EX={
 	20:["平板飞鸟",[7,6],[0,3],"打开双臂，再向胸前合拢"],
 	21:["坐姿推肩",[0,1],[4,8],"坐直，从耳侧推向头顶"],
 	3:["汽车推举",[0,4],[1,6,16]],
-	4:["拔树弯举",[3,5],[8,10,13]],
+	4:["抱树弯举",[3,5],[10,8,11,13],"抱住树干，屈肘拉向胸前"],
+	23:["原木推举",[0,4],[1,8,11,12],"从胸前推起整棵树"],
+	24:["扛树深蹲",[16,14],[17,15,11,13],"肩扛树干，屈膝再蹬起"],
 	5:["整楼推举",[1,4],[6,14,16,19]],
 	6:["击倒高塔",[0,7],[4,12,15]]}
 const FREE=[0,14,15,16]
 const BENCH=[18,19,20,21]
+const TREES=[4,23,24]
+const ADJUSTABLE=[1,10,11,12,13]
+const PAIRS=[5,8,12,16,20]
+const SHORT_GROUP=["前肩","侧肩","后肩","二头","三头","前臂","上胸","胸部","斜方","背阔","中背","腹直","腹斜","腰背","臀部","侧臀","腿前","腿后","内收","小腿"]
+# Fictional game balance. Pair weights are per hand, bars include a 20 kg shaft.
+const START_LOAD={0:8.7,14:6.,15:11.3,16:13.7,18:10.8,19:9.5,20:6.4,21:8.8,
+	1:52.,10:63.,11:29.,12:27.,13:32.}
+var loads={}
+var tree_move=4
 const ROUTINES=[0,14,15,16,18,19,20,21,1,10,2,11,12,13,17]
 const MENU=[
 	["街坊例餐","体力 +48","免费供应，随时可以再来",0],
@@ -66,7 +77,7 @@ func _init():
 	levels.resize(20)
 	levels.fill(0.)
 func snapshot():
-	return {"tall":tall,"limit_rank":limit_rank,"earnings":earnings,"peak":peak,"lifted":lifted,"levels":levels,"fat":fat,"energy":energy,"money":money,"meals":meals,"jobs":jobs,"effects":effects,"purchases":purchases}
+	return {"tall":tall,"limit_rank":limit_rank,"earnings":earnings,"peak":peak,"lifted":lifted,"levels":levels,"fat":fat,"energy":energy,"money":money,"meals":meals,"jobs":jobs,"effects":effects,"purchases":purchases,"loads":loads,"tree_move":tree_move}
 func read(d):
 	if d.get("levels",[]).size()==20:levels=d.levels
 	if d.get("effects",[]).size()==7:effects=d.effects
@@ -81,6 +92,58 @@ func read(d):
 	earnings=d.get("earnings",0)
 	peak=d.get("peak",0.)
 	lifted=d.get("lifted",{})
+	if d.get("loads") is Dictionary:loads=d.loads.duplicate()
+	tree_move=d.get("tree_move",4) if d.get("tree_move",4) in TREES else 4
+func carry_limit(power):
+	return 12.+.345*power+.143*levels[5]+.041*levels[3]+.019*(levels[10]+levels[13])
+func can_carry(kg,power):
+	return kg<=carry_limit(power)
+func fitting_pair(move,power):
+	for n in range(PAIRS.size()-1,0,-1):
+		if can_carry(PAIRS[n],power) and effort(move,PAIRS[n],power).grade==0:return n
+	return 0
+func mean_level(group):
+	var score=0.
+	for i in group:score+=levels[i]
+	return score/group.size()
+func effort(move,kg,power,sore=-1):
+	# Strength transfers to other movements, but the local groups advance first.
+	# The weakest group is measured against its share of the movement.
+	var main=EX[move][1]
+	var assist=EX[move][2]
+	var core=[11,12,13]
+	var weak=main[0]
+	var reserve=INF
+	for group in [main,assist,core]:
+		var share=1. if group==main else (.44 if group==assist else .24)
+		for i in group:
+			var margin=(levels[i]+5.)/share
+			if margin<reserve:
+				reserve=margin
+				weak=i
+	var local=mean_level(main)
+	var support=mean_level(assist)
+	var trunk=mean_level(core)
+	var tired=sore>=0 and (sore in main or sore in assist or sore in core)
+	var ratio=0.
+	var gain=1.
+	var capacity=0.
+	if move in TREES:
+		# At the town gate all three poses work, even for a one-muscle build.
+		var demand=[.962,1.,.985][TREES.find(move)]
+		ratio=clampf(demand-.0027*(power-112)-.0039*local-.0018*support-.0028*trunk,.24,1.)
+		gain=1.+.16*ratio
+	elif START_LOAD.has(move):
+		var ability=1.+.029*power+.018*local+.007*support+.006*trunk
+		capacity=START_LOAD[move]*ability
+		ratio=kg/capacity
+		gain+=minf(.48,kg*(.0019 if move in [1,10] else .003 if move in ADJUSTABLE else .0085))
+	var grade=2 if ratio>1. else (1 if ratio>.82 or tired else 0)
+	if tired and grade==1:weak=sore
+	var pace=1. if grade==0 else lerpf(1.14,1.48,clampf((ratio-.82)/.18,0.,1.))
+	if grade==1 and not tired:gain+=.08
+	if grade==2:gain=0.
+	return {"grade":grade,"weak":weak,"ratio":ratio,"pace":pace,"gain":gain,"limit":capacity,"tired":tired}
 func amount(i):
 	return pow(maxf(levels[i],0.)/43.,.682)
 func padding():

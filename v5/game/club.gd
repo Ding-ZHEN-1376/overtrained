@@ -2,10 +2,17 @@ extends "res://world.gd"
 const WORK={0:"哑铃弯举",1:"杠铃深蹲",2:"重拳沙袋",10:"杠铃硬拉",11:"高位下拉",12:"坐姿推胸",13:"坐姿腿屈伸",17:"药球转体",18:"健身椅"}
 const Plan=preload("res://plan.gd")
 var book=Plan.new()
+var iron=preload("res://iron.gd").new()
+var effort_now={}
+var sore_group=-1
+var sore_left=0.
+var stalled=0.
+var rack_bump={}
+var shelf_new=true
+var log_from=-1
 const STOPS=[Vector3(-11.63,0,-22.7),Vector3(11.63,0,-22.7),Vector3(11.63,0,-42.8),Vector3(-11.63,0,-42.8)]
 const SERVICES=["港湾食堂","能量药店","扳手车行","大力披萨"]
 var waybill={}
-var truck
 var grab={}
 var hot_object={}
 var focus_stock={}
@@ -13,10 +20,8 @@ var bench_angle=0.
 var lifts=[]
 var citizens=[]
 var facades=[]
-var park=[]
 var shop_signs=[[],[],[],[]]
 var gym_nodes=[]
-var delivery_bike
 var last_earn=""
 # The chosen move belongs to the hands or the bench. The physical pair stays on loan until returned.
 var standing_move=0
@@ -32,10 +37,8 @@ var bench_pitch=0.
 var handoff=0.
 var last_gain_group=-1
 var last_gain_value=0.
-var lift_prev=false
 var joint=Vector3.ZERO
 var facilities=[]
-var cargo=[]
 var depot_rings=[]
 var freight=-1
 var drop_at=-1
@@ -84,23 +87,6 @@ func market_build():
 		lamp.omni_range=4.1
 		var band=mesh(town,ring_mesh,Vector3(a.x,.164 if j<2 else .128,a.z),Vector3(1.,.25,1.),"!"+col)
 		depot_rings.append(band)
-	for j in 4:
-		var crate=unit(self,["Boxes","Cargo0","Cargo2","OldTruck"][j])
-		if j==1:
-			for h in range(1,6):unit(crate,"Cargo0",Vector3(0,.513*h,0))
-		crate.hide()
-		cargo.append(crate)
-	truck=unit(town,"OldTruck")
-	truck.hide()
-	for j in 3:
-		var rack=node(truck)
-		if j==1:
-			for s in [-1,1]:
-				for h in 3:unit(rack,"Cargo0",Vector3(.367*s,1.235+h*.517,1.21))
-		else:unit(rack,"Boxes" if j==0 else "Cargo2",Vector3(0,1.217,1.141))
-	delivery_bike=unit(town,"OldTruck")
-	delivery_bike.scale=Vector3.ONE*.86
-	for i in 3:unit(delivery_bike,"Cargo0",Vector3(0,1.24+i*.521,1.21))
 	for s in [-1,1]:
 		var a=Vector3(s*10.97,.145,-3.17)
 		var p=node(town,a)
@@ -159,6 +145,7 @@ var gym_reps=0
 func unit(p,key,at=Vector3.ZERO):
 	return mesh(p,hardware[key],at,Vector3.ONE)
 func club_build():
+	iron.setup(self)
 	shadow_material=ShaderMaterial.new()
 	shadow_material.shader=preload("res://contact.gdshader")
 	flat.size=Vector2.ONE
@@ -329,7 +316,7 @@ func setup_station(k,x,z,opt):
 			for j in 5:
 				var p=Vector3((j-2)*.438,.516+row*.154+.126,row*.166)
 				var pair=node(root,p)
-				var mass=[5,8,12,16,20][j]
+				var mass=Plan.PAIRS[j]
 				for s in [-1,1]:
 					var item=unit(pair,"Dumb"+str(j),Vector3(.11*s,0,0))
 					item.rotation.y=PI*.5
@@ -348,23 +335,18 @@ func setup_station(k,x,z,opt):
 	if k in [1,10]:
 		for s in [-1,1]:shadow(root,s*.789,0,.873,.75,.09)
 		unit(root,"Platform")
-		st.kg=[40,60,100][opt]
 		if k==1:
 			st.main=unit(root,"SquatRack")
 			for a in [-1,1]:bound(root,at+Vector3(a*.618,1.15,0),Vector3(.18,2.3,1.88))
-		st.move=unit(root,"Olympic"+str(opt),Vector3(0,1.433,-.177) if k==1 else Vector3(0,.304,0))
-		if k==10:st.main=st.move
-		text3(root,Vector3(0,.094,.838),str(st.kg)+"  KG",.162,INK).rotation.x=-PI*.5
+		iron.build(st,60 if opt==2 and k==10 else 40)
 	elif k==2:
 		st.main=unit(root,"PunchStand")
 		st.move=unit(root,"PunchBag",Vector3(0,2.47,0))
 		bound(root,at+Vector3(0,1.28,-.117),Vector3(1.48,2.56,.927))
 	else:
 		shadow(root,.76,.15,.96,1.04,.017)
-		st.kg=[45,55,35][k-11]
 		st.main=unit(root,["Pulldown","ChestPress","Knee"][k-11])
-		unit(root,"Stack",Vector3(.82,0,.1))
-		st.load=unit(root,"Load",Vector3(.82,.825,.1))
+		iron.build(st,[20,20,25][k-11])
 		st.move=unit(root,["PulleyBar","PressLever","Extension"][k-11],grip_point(k,0))
 		st.wire=mesh(root,CylinderMesh.new(),Vector3.ZERO,Vector3.ONE,INK)
 		st.wire.mesh.height=1.
@@ -372,7 +354,6 @@ func setup_station(k,x,z,opt):
 		st.wire.mesh.bottom_radius=.012
 		st.wire.mesh.radial_segments=8
 		update_machine(st,0)
-		text3(root,Vector3(.82,1.571,.219),str(st.kg)+" KG",.062,CHALK)
 		bound(root,at+Vector3(.21,1.,0),Vector3(1.719,2.,1.26))
 	st.rest=st.move.transform
 	stations.append(st)
@@ -385,9 +366,9 @@ func update_machine(st,f):
 	st.move.position=grip_point(st.k,f)
 	if st.k==12:st.move.rotation.x=f*.584
 	if st.k==13:st.move.rotation.x=f*1.22
-	st.load.position.y=.825+.386*f
+	iron.stack_pose(st,f)
 	var a=Vector3(.82,1.811,.102)
-	var b=st.load.position+Vector3.UP*.301
+	var b=st.load.position+Vector3.UP*.08
 	st.wire.position=(a+b)*.5
 	st.wire.scale.y=a.distance_to(b)
 	if st.k==11:
@@ -426,6 +407,11 @@ func scan(p,active=false):
 				win=st
 	if win.get("k",-1)!=0 or absf(p.x-rack_x)>.257 or win.get("row",0)!=rack_row:
 		rack_pick=-1
+	if shelf_new and win.get("k",-1)==0:
+		shelf_new=false
+		rack_x=p.x
+		rack_row=win.row
+		rack_pick=win.id-win.type
 	if rack_pick>=0:win=stations[rack_pick]
 	if nearby.get("id",-1)!=win.get("id",-1):
 		highlight(nearby,false)
@@ -442,3 +428,33 @@ func step_weight(dir,p):
 	rack_pick=nearby.id-nearby.type+posmod(nearby.type+dir,5)
 	rack_x=p.x
 	scan(p)
+
+func iron_tick(dt,in_motion):
+	iron.tick(dt,engaged.get("id",-1),in_motion)
+	sore_left=maxf(0.,sore_left-dt)
+	if sore_left<=0.:sore_group=-1
+	if not rack_bump.is_empty():
+		rack_bump.time=minf(.42,rack_bump.time+dt)
+		var progress=rack_bump.time/.42
+		var pair=rack_bump.pair
+		pair.position=rack_bump.origin+Vector3(.012*sin(progress*TAU*3.),.047,.0)*sin(progress*PI)
+		if progress>=1.:
+			pair.position=rack_bump.origin
+			rack_bump={}
+
+func reject_pair(st):
+	if not rack_bump.is_empty():rack_bump.pair.position=rack_bump.origin
+	rack_bump={"pair":st.move,"origin":st.move.position,"time":0.}
+
+func effort_for(move,kg,power):
+	return book.effort(move,kg,power,sore_group)
+
+func sync_tree(power):
+	log_from=active_move if active_move in book.TREES and active_move!=book.tree_move else -1
+	active_move=book.tree_move
+	effort_now=effort_for(active_move,0,power)
+
+func heavy_shiver(time,effort_phase):
+	if effort_now.is_empty() or effort_now.grade==0:return 0.
+	var amplitude=.031 if effort_now.grade==2 else .013
+	return amplitude*(sin(time*58.)+.36*sin(time*84.))*smoothstep(.05,.47,effort_phase)

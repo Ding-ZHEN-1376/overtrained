@@ -23,6 +23,74 @@ func roundline(a,b,th,col):
 func symbol(kind,x,y,px,paint=WHITE_INK,accent=SUN_INK):
 	draw_set_transform(Vector2(round(x),round(y)),0,Vector2.ONE*(px/32.))
 	match kind:
+		"book":
+			fill_shape([-14,-11,-6,-11,-1,-9,-1,13,-6,10,-14,10],paint)
+			fill_shape([14,-11,6,-11,1,-9,1,13,6,10,14,10],paint)
+			for i in 3:
+				for j in [-1,1]:stroke([4*j,-5+5*i,10*j,-6+5*i],accent,1.7)
+		"tune":
+			for i in 3:
+				var u=[-5,6,-2][i]
+				var v=-9+i*9
+				roundline(Vector2(-13,v),Vector2(13,v),2.7,paint)
+				circ(u,v,4.5,accent)
+				circ(u,v,1.9,DARK_INK)
+		"restart":
+			draw_arc(Vector2.ZERO,11,-2.55,2.93,32,Color(paint),3.5,true)
+			fill_shape([-13,-14,-13,-2,-1,-4],accent)
+		"exit":
+			stroke([1,-7,1,-13,-12,-13,-12,13,1,13,1,7],paint,3.)
+			stroke([-5,0,13,0],accent,3.5)
+			stroke([6,-7,13,0,6,7],accent,3.5)
+		"sound","silent":
+			fill_shape([-14,-5,-9,-5,-2,-12,0,-12,0,12,-2,12,-9,5,-14,5],paint)
+			if kind=="silent":
+				stroke([5,-5,14,5],accent,2.7)
+				stroke([14,-5,5,5],accent,2.7)
+			else:
+				for r in [8,13]:draw_arc(Vector2(-1,0),r,-.94,.94,18,Color(accent),2.6,true)
+		"map":
+			fill_shape([-14,-10,-6,-14,-6,9,-14,13],paint)
+			fill_shape([-4,-14,4,-9,4,14,-4,9],accent)
+			fill_shape([6,-9,14,-14,14,9,6,14],paint)
+		"hospital":
+			block(-13,-4,26,8,paint)
+			block(-4,-13,8,26,paint)
+		"school":
+			fill_shape([-16,-5,0,-13,16,-5,0,3],paint)
+			fill_shape([-10,0,0,5,10,0,10,7,0,12,-10,7],paint)
+			stroke([14,-5,14,6],accent,2.)
+			circ(14,7,2.2,accent)
+		"hall":
+			fill_shape([-15,-6,0,-14,15,-6],paint)
+			block(-14,-5,28,2.2,paint)
+			for i in 4:block(i*6-11,-1,4,10,paint)
+			block(-14,10,28,3,paint)
+		"mall":
+			fill_shape([-11,-6,11,-6,14,13,-14,13],paint)
+			draw_arc(Vector2(0,-5),6,PI,TAU,18,Color(paint),3,true)
+			stroke([-6,0,0,5,7,-2],accent,2.7)
+		"home":
+			fill_shape([-15,0,0,-14,15,0,11,0,11,12,3,12,3,3,-3,3,-3,12,-11,12,-11,0],paint)
+		"arena":
+			fill_shape([-15,13,-15,-6,-9,-6,-9,-10,-4,-10,-4,-13,4,-13,4,-10,9,-10,9,-6,15,-6,15,13,4,13,4,7,-4,7,-4,13],paint)
+			if accent!=paint:
+				block(-11,-1,22,2.4,accent)
+				for s in [-1,1]:block(s*8-2,-5,4,10,accent)
+		"water":
+			for i in 3:
+				var h=-7+i*8
+				stroke([-14,h,-9,h-3,-4,h,0,h+1,5,h-2,9,h-2,14,h],paint,3.1)
+		"car":
+			fill_shape([-14,1,-11,-1,-8,-9,8,-9,11,-1,14,1,14,9,-14,9],paint)
+			fill_shape([-6,-6,6,-6,8,-1,-8,-1],DARK_INK)
+			for i in [-1,1]:
+				block(i*10-2.5,8,5,4,paint)
+				circ(i*9,4,2.2,accent)
+		"seat":
+			block(-12,-9,24,10,paint)
+			block(-14,3,28,4,accent)
+			for i in [-1,1]:block(i*10-1.7,7,3.4,6,paint)
 		"strength":
 			fill_shape([-15,8,-12,0,-9,-10,-4,-14,2,-12,2,-5,-4,-5,-6,-1,-6,3,-2,0,2,0,5,2,7,-1,12,-2,15,1,15,8,9,13,-3,13,-11,11],paint)
 			stroke([-6,3,-3,6,0,5],DARK_INK,1.5)
