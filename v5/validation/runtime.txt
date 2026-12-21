@@ -1,0 +1,605 @@
+[final_atlas.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+ATLAS_DETAIL_PASS kiosks=7
+ATLAS_DELIVERY_PASS 4
+ATLAS_DELIVERY_PASS 1
+ATLAS_ARRIVE 102 扳手车行 gap=0.16760261356831
+ATLAS_ARRIVE 106 橙光广场 gap=0.19736374914646
+ATLAS_ARRIVE 108 湖滨公园 gap=0.18523551523685
+ATLAS_ARRIVE 107 镇政府 gap=0.09222651273012
+ATLAS_ARRIVE 105 新湖中学 gap=0.0
+ATLAS_ARRIVE 104 镇医院 gap=0.19835709035397
+ATLAS_ARRIVE 111 滨江步道 gap=0.17396558821201
+ATLAS_ARRIVE 109 梧桐里 gap=0.17592802643776
+ATLAS_ARRIVE 103 大力披萨 gap=0.18229383230209
+ATLAS_ARRIVE 100 港湾食堂 gap=0.21875269711018
+ATLAS_ARRIVE 101 能量药店 gap=0.04949251562357
+ATLAS_ARRIVE 110 健身房 gap=0.04353585839272
+ATLAS_WALK_PASS
+ATLAS_COMPARE_PASS 126.132429175667 53.5
+ATLAS_PASS sites=12 types=[63, 50, 53, 27, 189, 32, 34, 1] route=0
+
+[final_circuit.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+WEIGHT_PASS 5
+FRAME choice0  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+EXERCISE_PASS 0 哑铃弯举 肱二头肌 0.0 -> 5.2
+FRAME rep0  (-2.32, 0.14, 8.19)  P2  E64  $18  kg137.0  fat57.3
+EXERCISE_PASS 14 哑铃侧平举 侧肩 0.0 -> 5.2
+FRAME rep14  (-2.32, 0.14, 8.19)  P4  E56  $18  kg136.5  fat55.6
+EXERCISE_PASS 15 俯身划船 中背 0.0 -> 5.2
+FRAME rep15  (-2.32, 0.14, 8.19)  P6  E48  $18  kg136.5  fat53.8
+EXERCISE_PASS 16 负重提踵 小腿 0.0 -> 5.2
+FRAME rep16  (-2.32, 0.14, 8.19)  P8  E40  $18  kg135.7  fat52.1
+FRAME choice18  (2.841153, 0.14, 8.0)  P8  E40  $18  kg135.7  fat52.1
+EXERCISE_PASS 18 平板卧推 中下胸 0.0 -> 5.2
+FRAME rep18  (2.862, 0.14, 6.47)  P10  E32  $18  kg135.4  fat50.4
+EXERCISE_PASS 19 上斜卧推 上胸 2.1 -> 7.3
+FRAME rep19  (2.862, 0.14, 6.47)  P12  E24  $18  kg134.6  fat48.7
+EXERCISE_PASS 20 平板飞鸟 中下胸 7.3 -> 12.5
+FRAME rep20  (2.862, 0.14, 6.47)  P14  E16  $18  kg133.6  fat47.0
+EXERCISE_PASS 21 坐姿推肩 前肩 11.5 -> 16.7
+FRAME rep21  (2.862, 0.14, 6.47)  P16  E8  $18  kg132.7  fat45.2
+FRAME shop0  (-11.58703, 0.0, -22.60461)  P16  E8  $18  kg132.7  fat45.2  market
+EXERCISE_PASS 17 药球转体 腹斜肌 0.0 -> 5.0
+FRAME rep17  (-10.97, 0.14, -3.17)  P18  E48  $18  kg132.1  fat43.5
+EXERCISE_PASS 11 高位下拉 背阔肌 2.1 -> 7.5
+FRAME rep11  (-3.22, 0.14, 1.87)  P20  E40  $18  kg131.4  fat41.8
+EXERCISE_PASS 1 杠铃深蹲 大腿前侧 0.0 -> 5.6
+FRAME rep1  (-3.93, 0.14, -3.164)  P22  E32  $18  kg131.6  fat40.1
+EXERCISE_PASS 12 坐姿推胸 中下胸 12.5 -> 17.9
+FRAME rep12  (-10.58, 0.14, 1.87)  P24  E24  $18  kg130.5  fat38.4
+EXERCISE_PASS 2 重拳沙袋 前肩 20.9 -> 25.9
+FRAME rep2  (-10.76, 0.14, 7.575)  P26  E16  $18  kg129.5  fat36.6
+EXERCISE_PASS 13 坐姿腿屈伸 大腿前侧 5.6 -> 11.1
+FRAME rep13  (-7.0, 0.14, 1.87)  P28  E8  $18  kg128.3  fat34.9
+EXERCISE_PASS 10 杠铃硬拉 大腿后侧 2.2 -> 7.8
+FRAME rep10  (-7.025, 0.14, 6.924)  P30  E0  $18  kg127.8  fat33.2
+CIRCUIT_PASS groups=[25.9, 10.4, 7.4, 11.6, 16.6, 12.7, 19.9, 17.9, 8.5, 7.5, 10.6, 9.4, 7.0, 4.3, 11.2, 6.3, 11.1, 7.8, 4.4, 5.2] power=30 reps=15
+FRAME result  (-7.0, 0.14, 7.887815)  P30  E0  $18  kg127.8  fat33.2  body
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 2 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+WEIGHTS_RESTORED { 14: 25, 13: 60, 16: 25, 15: 30, 11: 60 }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+RESET_PASS
+
+[final_dispatch_save.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+SAVE accepted { "clock": 0.13333333333333, "failed": false, "idx": 1, "meters": 0.0, "phase": "park", "pitch": -0.07219771199126, "pos": (-11.45071, 0.0, -42.80157), "yaw": -2.11147886380728 }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-11.45071, 0.0, -42.80157) Microsoft YaHei
+RELOAD_OK accepted money=18 jobs=0 pos=(-11.45071, 0.0, -42.80157)
+SAVE pickup { "clock": 0.73333333333333, "failed": false, "idx": 1, "meters": 0.0, "phase": "park", "pitch": 0.08, "pos": (-10.2197, 0.0, -42.54588), "yaw": -1.71244168997766 }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-10.2197, 0.0, -42.54588) Microsoft YaHei
+RELOAD_OK pickup money=18 jobs=0 pos=(-10.2197, 0.0, -42.54588)
+SAVE mid_lift { "clock": 1.03333333333333, "failed": false, "idx": 1, "meters": 0.0, "phase": "park", "pitch": -0.09670057773144, "pos": (-10.2197, 0.0, -42.54588), "yaw": -1.71244168997766 }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-10.2197, 0.0, -42.54588) Microsoft YaHei
+RELOAD_OK mid_lift money=18 jobs=0 pos=(-10.2197, 0.0, -42.54588)
+SAVE failed { "clock": 2.13333333333334, "failed": true, "idx": 1, "meters": 0.0, "phase": "park", "pitch": -0.09670057773144, "pos": (-10.2197, 0.0, -42.54588), "yaw": -1.71244168997766 }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-10.2197, 0.0, -42.54588) Microsoft YaHei
+RELOAD_OK failed money=18 jobs=0 pos=(-10.2197, 0.0, -42.54588)
+SAVE road { "clock": 4.26666666666666, "failed": true, "idx": 1, "meters": 3.39022214990109, "phase": "drive", "pitch": -0.21, "pos": (-8.25, 0.0, -37.10978), "yaw": 3.14159265358979 }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-8.25, 0.0, -37.10978) Microsoft YaHei
+RELOAD_OK road money=18 jobs=0 pos=(-8.25, 0.0, -37.10978)
+SAVE almost { "clock": 9.49999999999998, "failed": true, "idx": 1, "meters": 26.2963897325099, "phase": "drive", "pitch": -0.21, "pos": (8.234056, 0.0, -30.34333), "yaw": 3.17148359775864 }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (8.234056, 0.0, -30.34333) Microsoft YaHei
+RELOAD_OK almost money=18 jobs=0 pos=(8.234056, 0.0, -30.34333)
+RESTORED_PAYMENT { "id": 1, "title": "六箱食材", "from": "大力披萨", "to": "能量药店", "unit": 20, "qty": 6, "gross": 120, "rent": 21, "fuel": 7, "other": 4, "pay": 88, "time": 10.4, "whole": false }
+SAVE settled {  }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+RELOAD_OK settled money=106 jobs=1 pos=(-2.32, 0.14, 8.19)
+SAVE carrying { "clock": 1.5, "failed": false, "idx": 4, "meters": 0.0, "phase": "carry", "pitch": -0.123, "pos": (-10.2197, 0.0, -42.54588), "yaw": 1.75852051705976 }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-10.2197, 0.0, -42.54588) Microsoft YaHei
+RELOAD_OK carrying money=106 jobs=1 pos=(-10.2197, 0.0, -42.54588)
+SAVE street { "clock": 13.6666666666666, "failed": false, "idx": 4, "meters": 0.0, "phase": "carry", "pitch": -0.18, "pos": (-57.2217, 0.0, -32.5), "yaw": 1.57080411138944 }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-57.2217, 0.0, -32.5) Microsoft YaHei
+RELOAD_OK street money=106 jobs=1 pos=(-57.2217, 0.0, -32.5)
+SAVE cancelled {  }
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+RELOAD_OK cancelled money=216 jobs=2 pos=(-2.32, 0.14, 8.19)
+ORDER_RESTORE_PASS
+
+[final_district.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+DISTRICT_PASS 14
+
+[final_free.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+WEIGHT_PASS 5
+FRAME door  (0.000112, 0.14, -6.407749)  P2  E64  $18  kg137.6  fat57.3
+FRAME pavement  (-0.000002, 0.0, -15.59275)  P2  E64  $18  kg137.6  fat57.3
+FRAME shop2  (-11.41675, 0.0, -22.72975)  P2  E64  $18  kg137.6  fat57.3  market
+FRAME offer0  (-11.52068, 0.0, -42.8961)  P2  E100  $0  kg137.6  fat57.3  market
+FRAME cargo0  (-10.12007, 0.0, -42.47752)  P2  E100  $0  kg137.6  fat57.3
+FRAME bill0  (-11.49999, 0.0, -24.21594)  P2  E100  $60  kg137.6  fat56.0
+WALK_PASS
+WEIGHT_PASS 5
+FRAME choice18  (2.660268, 0.14, 8.0)  P2  E100  $60  kg137.6  fat56.0
+FRAME fly  (2.862, 0.14, 6.47)  P4  E92  $60  kg136.3  fat53.4
+FRAME rookie  (-6.598697, 1.518, -56.13915)  P4  E92  $60  kg136.3  fat53.4
+FRAME offer4  (-11.5, 0.0, -42.74192)  P4  E92  $60  kg136.3  fat53.4  market
+FRAME cargo4  (-10.17889, 0.0, -42.50662)  P4  E92  $60  kg136.3  fat53.4
+FRAME bill4  (-69.50095, 0.0, -31.57294)  P4  E92  $170  kg135.8  fat52.2
+FRAME shop5  (11.57332, 0.0, -22.69732)  P4  E92  $170  kg135.8  fat52.2  market
+WEIGHT_PASS 8
+FRAME choice0  (-2.893864, 0.14, 7.98509)  P4  E92  $138  kg135.8  fat52.2
+FRAME shop3  (-11.6107, 0.0, -22.66237)  P37  E4  $138  kg112.6  fat25.2  market
+WEIGHT_PASS 20
+FRAME choice0  (-2.918141, 0.14, 7.990393)  P37  E100  $126  kg112.6  fat25.2
+FRAME shop3  (-11.61049, 0.0, -22.66191)  P83  E0  $126  kg99.7  fat9.0  market
+WEIGHT_PASS 20
+FRAME choice0  (-2.918152, 0.14, 7.990395)  P83  E100  $114  kg99.7  fat9.0
+FRAME shop3  (-11.61049, 0.0, -22.66191)  P128  E0  $114  kg100.6  fat9.0  market
+WEIGHT_PASS 20
+FRAME choice0  (-2.918152, 0.14, 7.990395)  P128  E100  $102  kg100.6  fat9.0
+FRAME reversal  (-4.349967, 0.0, -53.54677)  P165  E0  $102  kg101.4  fat9.0
+REVERSAL_PASS 165 1 1
+FRAME offer2  (11.50975, 0.0, -42.89075)  P165  E0  $102  kg101.4  fat9.0  market
+FRAME cargo2  (10.11232, 0.0, -42.474)  P165  E0  $102  kg101.4  fat9.0
+FRAME bill2  (11.5, 0.0, -24.21142)  P165  E0  $271  kg102.9  fat9.0
+MOTOR_PASS { "id": 2, "title": "车间电机", "from": "扳手车行", "to": "能量药店", "unit": 175, "qty": 1, "gross": 175, "rent": 0, "fuel": 0, "other": 6, "pay": 169, "time": 3.9, "whole": false }
+
+[final_giant.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+WEIGHT_PASS 8
+FRAME choice0  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+FRAME shop3  (-11.61449, 0.0, -22.67045)  P18  E0  $18  kg125.9  fat43.5  market
+FRAME offer4  (-11.5, 0.0, -42.67534)  P18  E100  $6  kg125.9  fat43.5  market
+FRAME cargo4  (-10.16147, 0.0, -42.50381)  P18  E100  $6  kg125.9  fat43.5
+FRAME bill4  (-69.60279, 0.0, -31.58052)  P18  E100  $116  kg125.9  fat42.3
+WEIGHT_PASS 20
+FRAME choice0  (-2.919035, 0.14, 7.990571)  P18  E100  $116  kg125.9  fat42.3
+FRAME offer2  (11.48216, 0.0, -42.8798)  P63  E0  $116  kg103.6  fat16.5  market
+FRAME cargo2  (10.09387, 0.0, -42.46533)  P63  E0  $116  kg103.6  fat16.5
+FRAME bill2  (11.5, 0.0, -24.25169)  P63  E0  $285  kg103.9  fat15.2
+FRAME offer2  (11.5, 0.0, -42.71163)  P63  E0  $285  kg103.9  fat15.2  market
+FRAME cargo2  (10.17048, 0.0, -42.5052)  P63  E0  $285  kg103.9  fat15.2
+FRAME bill2  (11.5, 0.0, -24.32578)  P63  E0  $454  kg103.6  fat14.0
+FRAME shop7  (11.5, 0.0, -22.76578)  P63  E0  $454  kg103.6  fat14.0  market
+FRAME shop7  (11.5, 0.0, -22.76578)  P63  E0  $399  kg103.6  fat14.0  market
+FRAME shop7  (11.5, 0.0, -22.76578)  P63  E0  $322  kg103.6  fat14.0  market
+FRAME shop7  (11.5, 0.0, -22.76578)  P63  E0  $223  kg103.6  fat14.0  market
+FRAME inside  (-0.000016, 0.14, 8.239189)  P63  E0  $102  kg103.6  fat14.0
+GROWTH 17.2042998614883 (-75.90511, 0.0, -67.98658)
+FRAME huge2  (-75.90511, 0.0, -67.98658)  P63  E0  $102  kg103.6  fat14.0
+FRAME huge1  (-75.90511, 0.0, -67.98658)  P63  E0  $102  kg103.6  fat14.0
+FRAME huge0  (-75.90511, 0.0, -67.98658)  P63  E0  $102  kg103.6  fat14.0
+FRAME main3  (-8.682303, 0.0, -24.09835)  P63  E0  $102  kg103.6  fat14.0
+FRAME main4  (-4.489671, 0.0, -35.51015)  P112  E0  $102  kg104.9  fat9.0
+FRAME main5  (-4.0, 0.0, -54.68267)  P200  E0  $102  kg110.1  fat9.0
+FRAME offer3  (11.61857, 0.0, -42.81197)  P360  E0  $102  kg115.9  fat9.0  market
+FRAME cargo3  (10.18454, 0.0, -42.52626)  P360  E0  $102  kg115.9  fat9.0
+FRAME bill3  (-10.14011, 0.0, -23.07405)  P360  E0  $400  kg117.3  fat9.0
+TRUCK_PASS { "id": 3, "title": "整车救援", "from": "扳手车行", "to": "港湾食堂", "unit": 310, "qty": 1, "gross": 310, "rent": 0, "fuel": 0, "other": 12, "pay": 298, "time": 4.79999999999999, "whole": true }
+FRAME offer4  (-11.5, 0.0, -42.78131)  P360  E0  $400  kg117.3  fat9.0  market
+FRAME cargo4  (-10.10464, 0.0, -42.4678)  P360  E0  $400  kg117.3  fat9.0
+FRAME bill4  (-69.67471, 0.0, -31.59855)  P360  E0  $510  kg117.8  fat9.0
+FRAME lobby  (-69.67471, 0.0, -31.59855)  P360  E0  $510  kg117.8  fat9.0
+FRAME lift6_1  (-7.077477, 0.0, -23.1152)  P360  E0  $510  kg117.8  fat9.0
+FRAME lift6_2  (-7.077477, 0.0, -23.1152)  P360  E0  $510  kg117.9  fat9.0
+LIFT_PASS 6 热心陪练 (-7.077477, 0.0, -23.1152)
+FRAME lift3_1  (13.61731, 0.0, 14.95511)  P360  E0  $510  kg118.1  fat9.0
+FRAME lift3_2  (13.61731, 0.0, 14.95511)  P360  E0  $510  kg118.1  fat9.0
+LIFT_PASS 3 小汽车 (13.61731, 0.0, 14.95511)
+FRAME lift1_1  (-12.11391, 0.0, 20.17736)  P360  E0  $510  kg118.3  fat9.0
+FRAME lift1_2  (-12.11391, 0.0, 20.17736)  P360  E0  $510  kg118.3  fat9.0
+LIFT_PASS 1 公园长椅 (-12.11391, 0.0, 20.17736)
+FRAME lift2_1  (-10.69606, 0.0, 13.18869)  P360  E0  $510  kg118.6  fat9.0
+FRAME lift2_2  (-10.69606, 0.0, 13.18869)  P360  E0  $510  kg118.6  fat9.0
+LIFT_PASS 2 路灯 (-10.69606, 0.0, 13.18869)
+FRAME lift4_1  (-14.15355, 0.0, 4.941478)  P360  E0  $510  kg119.0  fat9.0
+FRAME lift4_2  (-14.15355, 0.0, 4.941478)  P360  E0  $510  kg119.0  fat9.0
+LIFT_PASS 4 行道树 (-14.15355, 0.0, 4.941478)
+FRAME lift5_1  (6.172533, 0.0, 17.45)  P360  E0  $510  kg119.3  fat9.0
+FRAME lift5_2  (6.172533, 0.0, 17.45)  P360  E0  $510  kg119.3  fat9.0
+LIFT_PASS 5 住宅楼 (6.172533, 0.0, 17.45)
+FRAME lift0_1  (-14.97598, 0.0, 7.850332)  P360  E0  $510  kg119.3  fat9.0
+FRAME lift0_2  (-14.97598, 0.0, 7.850332)  P360  E0  $510  kg119.3  fat9.0
+LIFT_PASS 0 垃圾桶 (-14.97598, 0.0, 7.850332)
+FRAME lift7_1  (-14.48175, 0.0, -0.126394)  P360  E0  $510  kg119.6  fat9.0
+FRAME lift7_2  (-14.48175, 0.0, -0.126394)  P360  E0  $510  kg119.6  fat9.0
+LIFT_PASS 7 健身房本馆 (-14.48175, 0.0, -0.126394)
+FRAME fists  (0.0, 0.0, -94.62688)  P388  E0  $510  kg120.6  fat9.0
+GIANT_PASS jobs=5 types=8 power=388
+
+[final_grand.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+WEIGHT_PASS 8
+FRAME choice0  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+FRAME early  (-2.32, 0.14, 8.19)  P2  E64  $18  kg137.1  fat57.3
+FRAME gains  (-2.32, 0.14, 8.19)  P18  E0  $18  kg125.9  fat43.5  body
+FRAME shop3  (-11.61449, 0.0, -22.67045)  P18  E0  $18  kg125.9  fat43.5  market
+FRAME offer4  (-11.5, 0.0, -42.67534)  P18  E100  $6  kg125.9  fat43.5  market
+FRAME cargo4  (-10.16147, 0.0, -42.50381)  P18  E100  $6  kg125.9  fat43.5
+FRAME bill4  (-69.60279, 0.0, -31.58052)  P18  E100  $116  kg125.9  fat42.3
+FRAME shop7  (11.58228, 0.0, -22.69626)  P18  E100  $116  kg125.9  fat42.3  market
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 1 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+RESTORE_PASS
+FRAME shop4  (11.62493, 0.0, -22.68386)  P18  E100  $61  kg125.9  fat42.3  market
+FRAME shop5  (11.62493, 0.0, -22.68386)  P18  E100  $35  kg125.9  fat42.3  market
+WEIGHT_PASS 20
+FRAME choice0  (-2.89362, 0.14, 7.985032)  P18  E100  $3  kg125.9  fat42.3
+AFTER_GYM 75 cap 145.0 energy 0
+FRAME limit  (-2.89362, 0.14, 7.985032)  P75  E0  $3  kg104.2  fat16.5  body
+FRAME offer4  (-11.44808, 0.0, -42.79384)  P75  E0  $3  kg104.2  fat16.5  market
+FRAME cargo4  (-10.21845, 0.0, -42.54522)  P75  E0  $3  kg104.2  fat16.5
+FRAME bill4  (-69.49915, 0.0, -31.60023)  P75  E0  $113  kg103.7  fat15.2
+FRAME shop8  (11.57324, 0.0, -22.69733)  P75  E0  $113  kg103.7  fat15.2  market
+FRAME shop1  (-11.43608, 0.0, -22.62354)  P75  E0  $48  kg103.7  fat15.2  market
+WEIGHT_PASS 20
+FRAME choice0  (-2.923334, 0.14, 7.99141)  P75  E72  $34  kg103.7  fat15.2
+FRAME hulk  (-2.923334, 0.14, 7.99141)  P102  E0  $34  kg99.8  fat9.0  body
+GO 3 (-2.923334, 0.14, 7.99141) 102
+FRAME street3  (-1.528831, 0.0, -16.48916)  P102  E0  $34  kg99.8  fat9.0
+GO 4 (-1.528831, 0.0, -16.48916) 112
+FRAME street4  (-0.0, 0.0, -34.10709)  P112  E0  $34  kg102.3  fat9.0
+GO 5 (-0.0, 0.0, -34.10709) 200
+FRAME street5  (-0.0, 0.0, -54.12696)  P200  E0  $34  kg108.4  fat9.0
+GO 6 (-0.0, 0.0, -54.12696) 360
+FRAME street6  (0.0, 0.0, -111.9767)  P388  E0  $34  kg116.0  fat9.0
+FRAME collapse  (0.0, 0.0, -112.157)  P640  E0  $34  kg121.6  fat9.0
+GO 7 (0.0, 0.0, -112.157) 640
+FRAME street7  (0.0, 0.0, -112.157)  P640  E0  $34  kg121.6  fat9.0
+FRAME self  (0.0, 0.0, -112.157)  P640  E0  $34  kg121.6  fat9.0
+FRAME planet  (0.0, 0.0, -112.157)  P640  E0  $34  kg121.6  fat9.0
+FRAME blast  (0.0, 0.0, -112.157)  P640  E0  $34  kg121.6  fat9.0
+FRAME flight  (0.0, 0.0, -112.157)  P640  E0  $34  kg121.6  fat9.0
+FRAME moon  (0.0, 0.0, 5.0)  P640  E0  $34  kg121.6  fat9.0
+MOON_PASS 61 177.033333333326
+FRAME perks  (0.0, 0.0, 5.0)  P640  E0  $34  kg121.6  fat9.0
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+PERK_PASS lap=1 rank=1
+
+[final_iron.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+IRON_RACK_PASS levels=54.0 power=21 grip=24.5192
+IRON_MACHINE_PASS 10_11 kg=40/60
+IRON_MACHINE_PASS 1_13 kg=40/60
+IRON_MACHINE_PASS 11_14 kg=20/25
+IRON_MACHINE_PASS 13_15 kg=25/30
+IRON_MACHINE_PASS 12_16 kg=20/25
+IRON_MACHINE_PASS 10_19 kg=60/80
+IRON_MACHINE_PASS 1_21 kg=40/60
+IRON_MACHINE_PASS 12_22 kg=20/25
+IRON_MACHINE_PASS 13_23 kg=25/30
+IRON_MACHINE_PASS 11_24 kg=20/25
+IRON_TREE_PASS side hands=[1.27332055568695, 2.06109380722046, 1.05019322037697] stage=4 power=112
+IRON_TREE_PASS main hands=[1.27057003974915, 2.06398463249207, 0.99759829044342] stage=4 power=145
+IRON_SAVE_PASS file=user://qa5_Windows_iron.cfg
+IRON_PASS machines=[11, 13, 14, 15, 16, 19, 21, 22, 23, 24] power=145 reps=48
+
+[final_orders.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+ORDER_FRAME orders_menu xz=(-11.45071, 0.0, -42.80157) id=-1 phase=- cash=18
+ORDER_FRAME orders_loaded_0 xz=(-11.45071, 0.0, -42.80157) id=0 phase=park cash=18
+ORDER_FRAME orders_lifted_0 xz=(-10.2197, 0.0, -42.54588) id=0 phase=carry cash=18
+ORDER_BILL { "id": 0, "title": "披萨急送", "from": "大力披萨", "to": "港湾食堂", "unit": 60, "qty": 1, "gross": 60, "rent": 0, "fuel": 0, "other": 0, "pay": 60, "time": 6.26666666666665, "whole": false }
+ORDER_FRAME orders_receipt_0 xz=(-11.49999, 0.0, -24.25053) id=-1 phase=- cash=78
+ORDER_FRAME orders_loaded_4 xz=(-11.5, 0.0, -42.71046) id=4 phase=park cash=78
+ORDER_FRAME orders_lifted_4 xz=(-10.17017, 0.0, -42.50515) id=4 phase=carry cash=78
+ORDER_FRAME orders_wutong xz=(-58.06928, 0.0, -32.5) id=4 phase=carry cash=78
+ORDER_BILL { "id": 4, "title": "团餐派送", "from": "大力披萨", "to": "梧桐里", "unit": 28, "qty": 4, "gross": 112, "rent": 0, "fuel": 0, "other": 2, "pay": 110, "time": 16.1, "whole": false }
+ORDER_FRAME orders_receipt_4 xz=(-69.55841, 0.0, -31.59748) id=-1 phase=- cash=188
+ORDER_FRAME orders_loaded_1 xz=(-11.56371, 0.0, -42.59719) id=1 phase=park cash=188
+ORDER_FRAME orders_crates xz=(-10.20947, 0.0, -42.50346) id=1 phase=park cash=188
+ORDER_FRAME orders_too_heavy xz=(-10.20947, 0.0, -42.50346) id=1 phase=park cash=188
+ORDER_FRAME orders_manual xz=(-8.25, 0.0, -37.41911) id=1 phase=drive cash=188
+ORDER_FRAME orders_driving xz=(-4.963312, 0.0, -31.8608) id=1 phase=drive cash=188
+ORDER_BILL { "id": 1, "title": "六箱食材", "from": "大力披萨", "to": "能量药店", "unit": 20, "qty": 6, "gross": 120, "rent": 21, "fuel": 7, "other": 4, "pay": 88, "time": 8.56666666666665, "whole": false }
+ORDER_FRAME orders_receipt_1 xz=(8.296591, 0.0, -28.24013) id=-1 phase=- cash=276
+ORDER_FRAME orders_garage xz=(11.44956, 0.0, -42.64388) id=-1 phase=- cash=276
+ORDER_FRAME orders_loaded_2 xz=(11.44956, 0.0, -42.64388) id=2 phase=park cash=276
+ORDER_BILL { "id": 2, "title": "车间电机", "from": "扳手车行", "to": "能量药店", "unit": 175, "qty": 1, "gross": 175, "rent": 29, "fuel": 5, "other": 6, "pay": 135, "time": 3.96666666666666, "whole": false }
+ORDER_FRAME orders_receipt_2 xz=(8.25, 0.0, -28.04833) id=-1 phase=- cash=411
+ORDER_FRAME orders_loaded_3 xz=(11.43624, 0.0, -42.75911) id=3 phase=park cash=411
+ORDER_FRAME orders_rescue xz=(8.25, 0.0, -40.5) id=3 phase=drive cash=411
+ORDER_BILL { "id": 3, "title": "整车救援", "from": "扳手车行", "to": "港湾食堂", "unit": 310, "qty": 1, "gross": 310, "rent": 49, "fuel": 7, "other": 12, "pay": 242, "time": 9.03333333333331, "whole": false }
+ORDER_FRAME orders_receipt_3 xz=(-8.297325, 0.0, -28.22874) id=-1 phase=- cash=653
+ORDER_PASS jobs=5 cash=653
+
+[final_reach.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+REACHED 4 (-14.15362, 0.0, 4.941562) 行道树
+FRAME type_4  (-14.15362, 0.0, 4.941562)  P0  E72  $18  kg138.0  fat59.0
+REACHED 0 (-14.97593, 0.0, 7.850145) 垃圾桶
+FRAME type_0  (-14.97593, 0.0, 7.850145)  P0  E72  $18  kg138.0  fat59.0
+REACHED 1 (-12.50031, 0.0, 20.13214) 公园长椅
+FRAME type_1  (-12.50031, 0.0, 20.13214)  P1  E72  $18  kg138.8  fat59.0
+REACHED 2 (-10.69606, 0.0, 13.18869) 路灯
+FRAME type_2  (-10.69606, 0.0, 13.18869)  P1  E72  $18  kg138.8  fat59.0
+REACHED 3 (13.6174, 0.0, 14.95535) 小汽车
+FRAME type_3  (13.6174, 0.0, 14.95535)  P1  E72  $18  kg138.8  fat59.0
+REACHED 5 (6.172444, 0.0, 17.9593) 住宅楼
+FRAME type_5  (6.172444, 0.0, 17.9593)  P1  E72  $18  kg138.8  fat59.0
+REACHED 6 (-6.687511, 0.0, -19.18527) 热心陪练
+FRAME type_6  (-6.687511, 0.0, -19.18527)  P1  E72  $18  kg138.8  fat59.0
+REACHED 7 (-14.48174, 0.0, -0.126433) 健身房本馆
+FRAME type_7  (-14.48174, 0.0, -0.126433)  P1  E72  $18  kg138.8  fat59.0
+FOCUS_PASS 8
+NO_SPOT []
+ACCESS_PASS
+
+[final_skyline.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+TOWER_PASS 0 0 clearance=49.916862487793
+TOWER_PASS 0 1 clearance=49.1029777526855
+FRAME fall_0_2_15  (4.777686, 0.0, -114.0075)  P640  E72  $18  kg101.2  fat9.0
+FRAME fall_0_2_47  (4.777686, 0.0, -114.0075)  P640  E72  $18  kg101.2  fat9.0
+FRAME fall_0_2_66  (4.777686, 0.0, -114.0075)  P640  E72  $18  kg101.2  fat9.0
+TOWER_PASS 0 2 clearance=49.3105888366699
+TOWER_PASS 1 0 clearance=19.5872621453327
+TOWER_PASS 1 1 clearance=19.2711294091266
+FRAME fall_1_2_15  (5.476376, 0.0, -112.3999)  P640  E72  $18  kg103.4  fat9.0
+FRAME fall_1_2_47  (5.476376, 0.0, -112.3999)  P640  E72  $18  kg103.4  fat9.0
+FRAME fall_1_2_66  (5.476376, 0.0, -112.3999)  P640  E72  $18  kg103.4  fat9.0
+TOWER_PASS 1 2 clearance=19.3516830776049
+TOWER_PASS 2 0 clearance=8.81853881835938
+TOWER_PASS 2 1 clearance=8.70321405029297
+FRAME fall_2_2_15  (6.853364, 0.0, -109.2318)  P640  E72  $18  kg105.2  fat9.0
+FRAME fall_2_2_47  (6.853364, 0.0, -109.2318)  P640  E72  $18  kg105.2  fat9.0
+FRAME fall_2_2_66  (6.853364, 0.0, -109.2318)  P640  E72  $18  kg105.2  fat9.0
+TOWER_PASS 2 2 clearance=8.73224604034424
+TOWER_PASS 3 0 clearance=5.12859877335398
+TOWER_PASS 3 1 clearance=5.09508376272101
+FRAME fall_3_2_15  (9.148361, 0.0, -103.9515)  P640  E72  $18  kg106.9  fat9.0
+FRAME fall_3_2_47  (9.148361, 0.0, -103.9515)  P640  E72  $18  kg106.9  fat9.0
+FRAME fall_3_2_66  (9.148361, 0.0, -103.9515)  P640  E72  $18  kg106.9  fat9.0
+TOWER_PASS 3 2 clearance=5.10311307003624
+FRAME fall_4_0_15  (32.77223, 0.0, -125.0)  P640  E72  $18  kg107.4  fat9.0
+FRAME fall_4_0_47  (32.77223, 0.0, -125.0)  P640  E72  $18  kg107.4  fat9.0
+FRAME fall_4_0_66  (32.77223, 0.0, -125.0)  P640  E72  $18  kg107.4  fat9.0
+TOWER_PASS 4 0 clearance=3.43479273319244
+FRAME fall_4_1_15  (-25.54, 0.0, -125.0)  P640  E72  $18  kg107.9  fat9.0
+FRAME fall_4_1_47  (-25.54, 0.0, -125.0)  P640  E72  $18  kg107.9  fat9.0
+FRAME fall_4_1_66  (-25.54, 0.0, -125.0)  P640  E72  $18  kg107.9  fat9.0
+TOWER_PASS 4 1 clearance=3.45059449195862
+FRAME fall_4_2_15  (0.0, 0.0, -94.62753)  P640  E72  $18  kg108.4  fat9.0
+FRAME fall_4_2_47  (0.0, 0.0, -94.62753)  P640  E72  $18  kg108.4  fat9.0
+FRAME fall_4_2_66  (0.0, 0.0, -94.62753)  P640  E72  $18  kg108.4  fat9.0
+TOWER_PASS 4 2 clearance=3.43434461832047
+SKYLINE_PASS 15
+
+[final_traffic.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+FRAME incoming  (-23.0, 0.0, -58.815)  P0  E72  $18  kg138.0  fat59.0
+HIT_PASS jump=1.62622222222222 pos=(-20.40777, 1.626222, -61.80169)
+FRAME player_aloft  (-20.40777, 1.626222, -61.80169)  P0  E72  $18  kg138.0  fat59.0
+FRAME car_up  (-23.0, 0.0, -58.815)  P186  E72  $18  kg138.0  fat59.0
+FRAME car_flip  (-23.0, 0.0, -58.815)  P186  E72  $18  kg138.0  fat59.0
+FLIP_PASS height=8.72488117218018 Commuter00
+WALKER_PASS separation=0.57644158601761
+PARKED_PASS (-3.6, 0.0, -19.89659)
+
+[final_views.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+VIEW_CHECK rack mode=0 dot=0.0 boom=3.85000038146973 blocked=false gap=1.6900429725647
+FRAME rack  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+VIEW_CHECK front mode=1 dot=0.89430260658264 boom=3.3899998664856 blocked=false gap=3.73456144332886
+FRAME front  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+WEIGHT_PASS 5
+VIEW_CHECK holding mode=1 dot=0.89430260658264 boom=3.3899998664856 blocked=false gap=3.73456144332886
+FRAME holding  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+VIEW_CHECK raise mode=1 dot=0.91803473234177 boom=3.34882020950317 blocked=false gap=3.61642050743103
+FRAME raise  (-2.32, 0.14, 8.19)  P2  E64  $18  kg137.6  fat57.3
+VIEW_CHECK cross mode=1 dot=0.91803473234177 boom=3.34882020950317 blocked=false gap=3.61642050743103
+FRAME cross  (-1.184421, 0.14, 8.246828)  P2  E64  $18  kg137.6  fat57.3
+FRAME choice19  (2.6819, 0.14, 8.000002)  P2  E64  $18  kg137.6  fat57.3
+VIEW_CHECK incline mode=1 dot=0.55227607488632 boom=3.36614012718201 blocked=false gap=3.90022301673889
+FRAME incline  (2.862, 0.14, 6.47)  P2  E64  $18  kg137.6  fat57.3
+VIEW_CHECK incline_high mode=2 dot=-0.38808393478394 boom=3.49078869819641 blocked=false gap=4.15889358520508
+FRAME incline_high  (2.862, 0.14, 6.47)  P4  E56  $18  kg137.2  fat55.6
+VIEW_CHECK incline_own mode=0 dot=-0.36134126782417 boom=3.86193060874939 blocked=false gap=1.23453855514526
+FRAME incline_own  (2.862, 0.14, 6.47)  P4  E56  $18  kg137.2  fat55.6
+VIEW_CHECK pulldown mode=1 dot=0.40424674749374 boom=3.03199768066406 blocked=false gap=3.39396667480469
+FRAME pulldown  (-3.22, 0.14, 1.87)  P4  E56  $18  kg137.2  fat55.6
+VIEW_CHECK pulldown_high mode=2 dot=-0.59497207403183 boom=2.99464440345764 blocked=false gap=3.74807500839233
+FRAME pulldown_high  (-3.22, 0.14, 1.87)  P6  E48  $18  kg137.2  fat53.8
+VIEW_CHECK pulldown_own mode=0 dot=-0.06225191056728 boom=3.8669102191925 blocked=false gap=1.47786641120911
+FRAME pulldown_own  (-3.22, 0.14, 1.87)  P6  E48  $18  kg137.2  fat53.8
+VIEW_CHECK canteen mode=1 dot=0.51720118522644 boom=3.41738414764404 blocked=true gap=3.56951832771301
+FRAME canteen  (-11.58885, 0.0, -22.66189)  P6  E48  $18  kg137.2  fat53.8
+FRAME shop1  (-11.58885, 0.0, -22.66189)  P6  E48  $18  kg137.2  fat53.8  market
+VIEW_CHECK gym mode=2 dot=-0.80268526077271 boom=3.86731147766113 blocked=false gap=4.41712045669556
+FRAME gym  (-0.053087, 0.0, -16.01294)  P6  E100  $4  kg137.2  fat53.8
+VIEW_CHECK chest mode=1 dot=0.64970058202744 boom=3.43499636650085 blocked=false gap=3.78635954856873
+FRAME chest  (3.22, 0.14, 1.87)  P8  E92  $4  kg136.7  fat52.1
+VIEW_CHECK chest_high mode=2 dot=-0.10445376485586 boom=3.36319923400879 blocked=false gap=4.21238946914673
+FRAME chest_high  (3.22, 0.14, 1.87)  P8  E92  $4  kg136.7  fat52.1
+VIEW_CHECK quads mode=1 dot=0.46462911367416 boom=2.92432928085327 blocked=false gap=3.27142643928528
+FRAME quads  (7.0, 0.14, 1.87)  P10  E84  $4  kg135.9  fat50.4
+VIEW_CHECK quads_high mode=2 dot=-0.59497207403183 boom=2.99464440345764 blocked=false gap=3.74807500839233
+FRAME quads_high  (7.0, 0.14, 1.87)  P10  E84  $4  kg135.9  fat50.4
+VIEW_CHECK return mode=2 dot=-0.80293607711792 boom=3.87553930282593 blocked=false gap=4.42513513565063
+FRAME return  (0.0, 0.0, -15.92679)  P10  E84  $4  kg135.9  fat50.4
+VIEWS_PASS
+
+[ratio_1024x768.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+ATLAS_DETAIL_PASS kiosks=7
+ATLAS_DELIVERY_PASS 4
+ATLAS_DELIVERY_PASS 1
+ATLAS_COMPARE_PASS 126.132429175667 53.5
+ATLAS_PASS sites=12 types=[63, 50, 53, 27, 189, 32, 34, 1] route=5
+
+[ratio_1280x800.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+ATLAS_DETAIL_PASS kiosks=7
+ATLAS_DELIVERY_PASS 4
+ATLAS_DELIVERY_PASS 1
+ATLAS_COMPARE_PASS 126.132429175667 53.5
+ATLAS_PASS sites=12 types=[63, 50, 53, 27, 189, 32, 34, 1] route=5
+
+[boot-unpacked.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+
+[r_demo.log]
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 592.00 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+OBJECTS 449 [63, 50, 53, 27, 189, 32, 34, 1]
+BREAKER_READY 0 town (-2.32, 0.14, 8.19) Microsoft YaHei
+VIEW [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)] (1280, 720)
+FRAME welcome  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0  intro
+CLIP title 7
+FRAME arrival  (-2.32, 0.14, 8.19)  P0  E72  $18  kg138.0  fat59.0
+CLIP rack 58
+WEIGHT_PASS 5
+CLIP raise 126
+CLIP selector 219
+CLIP bar 334
+CLIP map 421
+CLIP kick 898
+CLIP job 1044
+CLIP heavy 1134
+CLIP drive 1227
+CLIP bill 1414
+FRAME shop3  (-11.54807, 0.0, -22.65968)  P10  E32  $106  kg136.4  fat50.4  market
+FRAME shop5  (11.58746, 0.0, -22.69546)  P10  E100  $94  kg136.4  fat50.4  market
+FRAME shop4  (11.58746, 0.0, -22.69546)  P10  E100  $62  kg136.4  fat50.4  market
+WEIGHT_PASS 8
+FRAME choice0  (-2.893785, 0.14, 7.985071)  P10  E100  $36  kg136.4  fat50.4
+CLIP arms0 1866
+FRAME shop3  (-11.6107, 0.0, -22.66237)  P52  E0  $36  kg115.9  fat24.6  market
+WEIGHT_PASS 20
+FRAME choice0  (-2.918141, 0.14, 7.990393)  P52  E100  $24  kg115.9  fat24.6
+CLIP arms1 2512
+FRAME shop3  (-11.61049, 0.0, -22.66191)  P97  E0  $24  kg101.9  fat9.0  market
+WEIGHT_PASS 20
+FRAME choice0  (-2.918152, 0.14, 7.990395)  P97  E100  $12  kg101.9  fat9.0
+CLIP arms2 3173
+CLIP biceps 3509
+CLIP reverse 4504
+FRAME offer4  (-11.59532, 0.0, -42.83311)  P142  E0  $12  kg102.8  fat9.0  market
+FRAME cargo4  (-10.16801, 0.0, -42.52389)  P142  E0  $12  kg102.8  fat9.0
+FRAME bill4  (-69.70718, 0.0, -31.52401)  P142  E0  $122  kg103.8  fat9.0
+FRAME shop7  (11.57694, 0.0, -22.69684)  P142  E0  $122  kg103.8  fat9.0  market
+CLIP logs 5364
+CLIP hotel 5660
+FRAME offer3  (11.59736, 0.0, -42.86816)  P360  E0  $67  kg116.0  fat9.0  market
+FRAME cargo3  (10.17198, 0.0, -42.52586)  P360  E0  $67  kg116.0  fat9.0
+FRAME bill3  (-10.09068, 0.0, -23.09061)  P360  E0  $365  kg117.2  fat9.0
+CLIP rescue 6149
+FRAME shop7  (11.63, 0.0, -22.7)  P360  E0  $365  kg117.2  fat9.0  market
+FRAME shop7  (11.63, 0.0, -22.7)  P360  E0  $288  kg117.2  fat9.0  market
+FRAME shop7  (11.63, 0.0, -22.7)  P360  E0  $189  kg117.2  fat9.0  market
+CLIP friend 6304
+CLIP club 6442
+CLIP fall 7034
+CLIP float 7154
+CLIP earth 7497
+CLIP out 7798
+TRAILER_PASS 247.766666666655 77 640
