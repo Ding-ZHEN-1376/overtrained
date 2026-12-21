@@ -2,6 +2,7 @@
 **/dist/
 **/checks/*
 !**/checks/verify.ps1
+!v5/checks/readback.py
 **/shots/
 *.exe
 *.zip

@@ -32,6 +32,13 @@ git push -u origin feature/weight-feedback
 - 小镇脚本同时生成 `v5/game/town.glb` 与 `v5/game/district.json`。道路或交互点改动后，记得在 Tab 地图里核对位置。运行生成脚本会覆盖同名模型，手工改过的部分先保存到分支。
 - 本地缓存、导出的程序和玩家存档由忽略规则排除。试玩构建放在 [Releases](https://github.com/Ding-ZHEN-1376/overtrained/releases)。已发布的截图选存于 `v5/validation/screens/`，日常测试生成的画面留在 `v5/shots/`。
 
+用 Blender 5.2.1 检查模型时，在仓库根目录执行下面的命令。脚本会逐个打开 11 份建模源文件（含旧城存档），检查网格、外部贴图和总装集合，文件不会被保存。
+
+```powershell
+$blender = 'C:\Blender\blender.exe'  # 换成本机路径
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P ./v5/checks/readback.py -- ./v5/art
+```
+
 ## 在 Windows 上验证
 
 用 PowerShell 7 在仓库根目录运行。把第一行换成本机 Godot 可执行文件路径。以下命令先导入资源，再运行一组带渲染的训练、订单与碰撞测试。测试使用单独的 `qa5_*` 存档。
