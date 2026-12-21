@@ -22,6 +22,7 @@ func run():
 		if row.has("main") or row.has("moving") or row.kind==6:continue
 		if g.approach(row)==Vector3.ZERO:inaccessible.append(str(row.item.name))
 	print("NO_SPOT ",inaccessible)
+	check(inaccessible.is_empty(),"public approach to all static objects")
 	await town(109)
 	print("ACCESS_PASS")
 	return not failed

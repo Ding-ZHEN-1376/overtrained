@@ -488,7 +488,8 @@ func show_receipt():
 	for i in 5:
 		var y=257+i*31
 		var price=[s.unit,s.gross,s.rent,s.fuel,s.other][i]
-		var word=["件数   %d"%s.qty,"收入","租金","油费","其他花费"][i]
+		var costs=["保温袋","周转箱","防震垫","救援保险","打包费"]
+		var word=["件数   %d"%s.qty,"收入","租金","油费",costs[s.id]][i]
 		var color=NAVY if i<2 else "526073"
 		txt(x+22,y,word,17,color)
 		var amount=("单价   " if i==0 else "− " if i>1 and price>0 else "")+"¥ %d"%price
@@ -858,6 +859,14 @@ func pin(p,word,c):
 func play():
 	var b=g.book
 	var k=g.train
+	if k<0 and not g.auto_walk and g.freight<0 and g.carried.is_empty() and g.collapse<0:
+		# Discoverable shortcuts without another instructions panel.
+		panel(19,655,232,42,D,8)
+		for j in 3:
+			var x=43+j*77
+			symbol(["map","book","path"][j],x,676,22,A if j<2 else L,W)
+			txt(x+18,682,["Tab","T","G"][j],16,W)
+			if j<2:rect(x+51,666,1,20,"425979")
 	var st=g.engaged if k>=0 else g.nearby
 	if st.is_empty() and not g.carried.is_empty() and k<0:st=g.carried
 	var outdoor=g.near_id==g.stage and g.stage>=3

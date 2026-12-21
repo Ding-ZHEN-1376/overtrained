@@ -53,6 +53,8 @@ func tick(dt):
 	grace=maxf(0.,grace-dt)
 	party=maxf(0.,party-dt)
 	recoil=move_toward(recoil,0.,dt*1.73)
+	g.tumble=sin(recoil*PI)
+	g.shunt=smoothstep(.75,1.12,party)
 	speed=speed.move_toward(Vector3.ZERO,dt*19.5)
 	for q in lanes:
 		if q.row==g.grab:
@@ -123,6 +125,7 @@ func lane_contact(q):
 			return
 		grace=1.66
 		kicked+=1
+		g.tumble_side=dir
 		g.speed_y=maxf(g.speed_y,7.26)
 		g.jump_y=maxf(g.jump_y,.052)
 		speed=Vector3(9.2*dir,0,kick*10.6)
@@ -155,6 +158,18 @@ func fly_tick(q,dt):
 		q.rate=0.
 # Reciprocal personal space. For guided routes the agent sidesteps first.
 func separate(row,anchor,radius):
+	if g.freight>=0:
+		var order=g.courier
+		var driving=order.bill.phase=="drive"
+		if driving or not order.bill.whole:
+			var at=g.pos if driving else order.bay
+			var heading=order.driver.angle if driving else 0.
+			var step=(anchor-at).rotated(Vector3.UP,-heading)
+			# Yield to the full cargo bed at both ends of the truck.
+			if absf(step.z)<3.52 and absf(step.x)<1.56:
+				var side=1. if step.x>=0. else -1.
+				step.x=1.56*side
+				anchor=at+step.rotated(Vector3.UP,heading)
 	var toward=Vector3(g.pos.x-anchor.x,0,g.pos.z-anchor.z)
 	var len=toward.length()
 	if len>=radius or g.pos.y>1.89:return anchor

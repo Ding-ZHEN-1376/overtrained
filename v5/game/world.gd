@@ -129,6 +129,11 @@ func build():
 		var enamel=o.mesh.surface_get_material(0)
 		enamel.vertex_color_use_as_albedo=true
 		enamel.vertex_color_is_srgb=false
+		if o.name in ["Avenues","Pavement","Riverside","Lake"]:
+			var finish=ShaderMaterial.new()
+			finish.shader=preload("res://avenue.gdshader")
+			finish.set_shader_parameter("waterside",o.name in ["Riverside","Lake"])
+			o.material_override=finish
 		if o.name.begins_with("Parked") or o.name.begins_with("Scooter") or o.name in ["Hotel","Taxi"]:add_body(o)
 		if o.name.begins_with("Tree") or o.name.begins_with("Lamp"):o.visibility_range_end=440.
 		if o.name.begins_with("Floor"):

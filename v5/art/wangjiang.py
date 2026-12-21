@@ -110,6 +110,7 @@ B(0,-.005,-15.22,27,.058,5.82,'CAD2D0')
 for i in range(-15,16):B(i*.86,.026,-15.22,.016,.007,5.59,'909CAB')
 for j in range(7):B(0,.027,-17.62+j*.794,26.66,.005,.019,'909CAB')
 B(0,.035,-14.2,26.7,.018,.286,'EDBE52')
+batch('Pavement')
 # Motif: yellow barbell on the raised upper facade, readable at street level.
 for side in [-1,1]:
  B(0,9.419,12.18*side,11.42,5.416,.48,NAVY)
@@ -440,7 +441,7 @@ for x in [-2.9,-1.45,0,1.45,2.9]:
  star=[(x+(.587 if j%2==0 else .278)*sin(j*pi/5),11.958+(.587 if j%2==0 else .278)*cos(j*pi/5),4.852) for j in range(10)]
  shape(star+[(x,11.959,4.853)],[(10,(i+1)%10,i) for i in range(10)],SUN)
 B(0,4.25,4.821,7.,1.247,.448,'98441D')
-# This landmark uses geometry alone so its training copy carries the marquee.
+# The same localized marquee is attached to both instances in Godot.
 block(0,-72,11.5,10.5,'hotel')
 place('Hotel',0,-72)
 for j in range(12):

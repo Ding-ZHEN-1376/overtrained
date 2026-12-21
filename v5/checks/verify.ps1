@@ -1,38 +1,100 @@
-param([string[]]$Cases=@("startup","direct","flow","seats","circuit","tour","story","work"),[string]$Game="")
-$ErrorActionPreference='Stop'
-$root=Split-Path -Parent $PSScriptRoot
-if(!$Game){$Game=Join-Path $root "我好像练过头了.exe"}
-$expected=@{startup="BREAKER_READY";flow="FLOW_PASS";seats="SEATS_PASS";direct="DIRECT_PASS";circuit="CIRCUIT_PASS";tour="TOUR_PASS";story="PERK_PASS";work="WORK_PASS";unpack="BREAKER_READY"}
-function Start-BayRun($id){
-    $log=Join-Path $PSScriptRoot "$id.log"
-    $folder=Join-Path $root "shots\$id"
-    New-Item -ItemType Directory -Force $folder | Out-Null
-    $params=@("--log-file",('"'+$log+'"'),"--fixed-fps","30")
-    if($id -in "startup","unpack"){$params+=@("--quit-after","100")}
-    else{$params+=@("--quit-after","12500","--","--qa",('"'+$folder+'"'),$id)}
-    $proc=Start-Process -FilePath $Game -WorkingDirectory (Split-Path -Parent $Game) -ArgumentList $params -WindowStyle Hidden -PassThru
-    return @{name=$id;log=$log;process=$proc}
+# Run from PowerShell 7. No profile or save from an earlier edition is used.
+[CmdletBinding()]
+param(
+    [string[]]$Cases = @('district','views','circuit','traffic','orders','dispatch_save','reach','iron','atlas','free','giant','grand'),
+    [string]$Game = '',
+    [string]$Godot = '',
+    [switch]$Headless,
+    [ValidateRange(1,3)][int]$Workers = 1,
+    [ValidateRange(60,3600)][int]$TimeoutSec = 720,
+    [ValidatePattern('^[a-z0-9_]+$')][string]$Prefix = 'checked'
+)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$project = Join-Path $root 'game'
+if ($Godot -and $Game) { throw 'Choose either -Godot or -Game.' }
+if ($Godot) { $Game = $Godot }
+if (!$Game) { $Game = Join-Path $root '我好像练过头了.exe' }
+$Game = (Resolve-Path -LiteralPath $Game).Path
+$expected = @{
+    district=@('DISTRICT_PASS 14')
+    views=@('VIEWS_PASS')
+    circuit=@('CIRCUIT_PASS','WEIGHTS_RESTORED','RESET_PASS')
+    traffic=@('HIT_PASS','FLIP_PASS','WALKER_PASS','PARKED_PASS')
+    orders=@('ORDER_PASS jobs=5')
+    dispatch_save=@('ORDER_RESTORE_PASS','RESTORED_PAYMENT')
+    reach=@('FOCUS_PASS 8','NO_SPOT []','ACCESS_PASS')
+    iron=@('IRON_PASS','IRON_SAVE_PASS','IRON_RACK_PASS')
+    atlas=@('ATLAS_PASS sites=12','ATLAS_WALK_PASS','ATLAS_DETAIL_PASS','ATLAS_COMPARE_PASS')
+    free=@('WALK_PASS','REVERSAL_PASS','MOTOR_PASS')
+    giant=@('TRUCK_PASS','GIANT_PASS')
+    grand=@('RESTORE_PASS','MOON_PASS','PERK_PASS')
 }
-$bad=$false
-# Warm the shader cache once before starting two processes on fresh installations.
-$batch=1
-for($index=0;$index -lt $Cases.Count;$index+=$batch){
-    $batch=if($index -eq 0){1}else{2}
-    $runs=@()
-    foreach($id in $Cases[$index..([Math]::Min($Cases.Count-1,$index+$batch-1))]){$runs+=(Start-BayRun $id)}
-    foreach($run in $runs){
-        $run.process.WaitForExit()
-        $id=$run.name
-        $data=Get-Content -LiteralPath $run.log -Raw
-        Write-Output "$id exit $($run.process.ExitCode)"
-        Get-Content -LiteralPath $run.log | Select-String 'PASS|ERROR|FAIL|WARNING|READY|PAID|OBJECTS' | ForEach-Object {$_.Line.Substring(0,[Math]::Min(126,$_.Line.Length))}
-        $failed=($run.process.ExitCode -ne 0 -or $data -match "ERROR|QA_FAIL" -or $data -notmatch $expected[$id])
-        if($id -eq 'flow' -and ([regex]::Matches($data,'WEIGHT_PASS')).Count -lt 5){$failed=$true}
-        if($id -eq 'story' -and ($data -notmatch 'MOON_PASS' -or $data -notmatch 'RESTORE_PASS')){$failed=$true}
-        if($id -eq 'circuit' -and ([regex]::Matches($data,'MOVE_PASS')).Count -ne 15){$failed=$true}
-        if($id -eq 'work' -and ([regex]::Matches($data,'PAID ')).Count -ne 5){$failed=$true}
-        if($id -eq 'tour' -and ([regex]::Matches($data,'LIFT_PASS')).Count -ne 8){$failed=$true}
-        if($failed){Write-Output "UNCONFIRMED $id"; $bad=$true}
+$counts = @{
+    views=@{'VIEW_CHECK '=18}
+    circuit=@{'EXERCISE_PASS '=15}
+    dispatch_save=@{'RELOAD_OK '=10}
+    orders=@{'ORDER_BILL '=5}
+    giant=@{'LIFT_PASS '=8}
+    iron=@{'IRON_MACHINE_PASS '=10;'IRON_TREE_PASS '=2}
+    atlas=@{'ATLAS_ARRIVE '=12;'ATLAS_DELIVERY_PASS '=2}
+}
+$queue = [Collections.Generic.Queue[string]]::new()
+$chosen = $Cases -split ',' | ForEach-Object { $_.Trim() } | Select-Object -Unique
+foreach ($id in $chosen) {
+    if (!$expected.ContainsKey($id)) { throw "Unknown case $id" }
+    $queue.Enqueue($id)
+}
+$waiting = [Collections.ArrayList]::new()
+$failed = [Collections.ArrayList]::new()
+function Start-BayCheck([string]$id) {
+    $log=Join-Path $PSScriptRoot "$($Prefix)_$id.log"
+    $folder=Join-Path $root "shots\$id"
+    New-Item -ItemType Directory -Force -Path $folder | Out-Null
+    $params=@()
+    if ($Headless) { $params+='--headless' }
+    if ($Godot) { $params+=@('--path',('"'+$project+'"')) }
+    $params+=@('--log-file',('"'+$log+'"'),'--disable-vsync','--fixed-fps','30','--quit-after','24000','--','--qa',('"'+$folder+'"'),$id)
+    if ($id -eq 'atlas') { $params+='--walk-atlas' }
+    $proc=Start-Process -FilePath $Game -WorkingDirectory (Split-Path -Parent $Game) -ArgumentList $params -WindowStyle Hidden -PassThru
+    return @{ id=$id; log=$log; process=$proc; folder=$folder; time=[Diagnostics.Stopwatch]::StartNew() }
+}
+Write-Output "Checking $Game"
+Write-Output ("SHA256 "+(Get-FileHash -LiteralPath $Game -Algorithm SHA256).Hash)
+while ($queue.Count -or $waiting.Count) {
+    while ($queue.Count -and $waiting.Count -lt $Workers) {
+        $id=$queue.Dequeue()
+        [void]$waiting.Add((Start-BayCheck $id))
+        Write-Output "Started $id"
+    }
+    foreach ($run in @($waiting)) {
+        $proc=$run.process
+        if (!$proc.WaitForExit(350)) {
+            if ($run.time.Elapsed.TotalSeconds -lt $TimeoutSec) { continue }
+            $proc.Kill()
+            $proc.WaitForExit()
+        }
+        $run.time.Stop()
+        $id=$run.id
+        $waiting.Remove($run)
+        $data=if (Test-Path -LiteralPath $run.log) { [IO.File]::ReadAllText($run.log) } else { '' }
+        $bad=$proc.ExitCode -ne 0 -or $data -match 'ERROR|WARNING|_FAIL|FATAL'
+        foreach ($token in $expected[$id]) {
+            if (!$data.Contains($token)) { $bad=$true; Write-Output "Missing $token" }
+        }
+        if ($counts.ContainsKey($id)) {
+            foreach ($entry in $counts[$id].GetEnumerator()) {
+                $n=[regex]::Matches($data,[regex]::Escape($entry.Key)).Count
+                if ($n -ne $entry.Value) { $bad=$true; Write-Output "Count $($entry.Key) $n / $($entry.Value)" }
+            }
+        }
+        $summary=$data -split '\r?\n' | Where-Object { $_ -match 'ERROR|WARNING|_FAIL|_PASS' }
+        $summary | Select-Object -Last 5 | ForEach-Object { Write-Output $_ }
+        if ($bad) { [void]$failed.Add($id) }
+        $result=if($bad){'FAIL'}else{'PASS'}
+        Write-Output ("{0} {1}  exit={2}  elapsed={3:0.0}s" -f $result,$id,$proc.ExitCode,$run.time.Elapsed.TotalSeconds)
+        $proc.Dispose()
     }
 }
-if($bad){throw 'One or more checks failed'}
+if ($failed.Count) { throw ('Failed cases: '+($failed -join ', ')) }
+Write-Output "Verified $(@($chosen).Count) cases."

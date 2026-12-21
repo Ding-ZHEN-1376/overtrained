@@ -7,6 +7,9 @@ bpy.context.preferences.filepaths.save_version=0
 scene=bpy.context.scene
 scene.unit_settings.system='METRIC'
 assets={ob.name:ob for ob in list(scene.objects)}
+with bpy.data.libraries.load(str(root/'art'/'AdjustableIron.blend'),link=False) as (project,out):
+ out.objects=list(project.objects)
+assets.update({ob.name:ob for ob in out.objects if ob})
 def group(name):
  c=bpy.data.collections.new(name)
  scene.collection.children.link(c)
@@ -52,8 +55,14 @@ for s in (-1,1):
   add(c,'Platform',x,.145,z)
   if name=='Squat':
    add(c,'SquatRack',x,.145,z)
-   add(c,'Olympic'+str(2 if s<0 else 1),x,1.578,z-.177)
-  else:add(c,'Olympic'+str(1 if s<0 else 2),x,.449,z)
+  else:
+   for sign in [-1,1]:add(c,'BarCradle',x+.591*sign,.238,z)
+  bar_at=(1.578,z-.177) if name=='Squat' else (.449,z)
+  add(c,'LoadBar',x,*bar_at)
+  np=2 if name=='Deadlift' and s>0 else 1
+  for sign in [-1,1]:
+   add(c,'BarLock',x+sign*(.744+.057*np),*bar_at)
+   for j in range(np):add(c,'Bumper'+str(j),x+sign*(.742+.057*j),*bar_at)
  c=group(side+' | Boxing')
  add(c,'PunchStand',s*10.76,.145,6.19)
  add(c,'PunchBag',s*10.76,2.615,6.19)
@@ -61,13 +70,17 @@ for s in (-1,1):
   name=['Pulldown','ChestPress','Knee'][k]
   c=group(side+' | '+name)
   add(c,name,x,.145,1.87)
-  add(c,'Stack',x+.82,.145,1.97)
-  add(c,'Load',x+.82,.97,1.97)
+  slots=5 if k==2 else 4
+  add(c,'SelectorFrame',x+.82,.145,1.97)
+  add(c,'SelectorHead',x+.82,1.097,1.97)
+  add(c,'Sheave',x+.82,1.943,1.97)
+  add(c,'SelectorPin',x+.82,1.056-.048*(slots-1),1.97)
+  for j in range(16):add(c,'PlateOn' if j<slots else 'PlateOff',x+.82,1.056-.048*j,1.97)
   add(c,['PulleyBar','PressLever','Extension'][k],x,.145+[1.875,1.7,.553][k],1.87+[-.384,.178,-.416][k])
 with bpy.data.libraries.load(str(root/'art'/'BayMarket.blend'),link=False) as (project,out):
  out.objects=['Diner','Pharmacy','Depot','Unload','TwistBase','TwistBall','Bench','BenchPad']
 c=group('03 | Market and freight')
-for o,at,angle in zip(out.objects,[(-14.9,.08,-22.7),(14.9,.08,-22.7),(14.34,.08,-42.8),(-14.34,.08,-42.8),(10.97,.145,-3.17),(10.97,.515,-3.731),(2.862,.145,6.47),(2.862,.557,6.47)],[math.pi/2,-math.pi/2,-math.pi/2,math.pi/2,0,0,0,0]):
+for o,at,angle in zip(out.objects,[(-14.895,.08,-22.7),(14.895,.08,-22.7),(14.16,.08,-42.8),(-14.16,.08,-42.8),(10.97,.145,-3.17),(10.97,.515,-3.731),(2.862,.145,6.47),(2.862,.557,6.47)],[math.pi/2,-math.pi/2,-math.pi/2,math.pi/2,0,0,0,0]):
  c.objects.link(o)
  o.location=v(*at)
  o.rotation_euler.z=angle

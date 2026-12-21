@@ -230,4 +230,5 @@ for s in [-1,1]:
  batch('BayWest' if s<0 else 'BayEast')
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'art'/'BreakerBay.blend'))
-bpy.ops.export_scene.gltf(filepath=str(root/'game'/'town.glb'),export_format='GLB',export_yup=True)
+# V4 archive only. Do not overwrite the V5 district.
+bpy.ops.export_scene.gltf(filepath=str(root/'art'/'BreakerBay.glb'),export_format='GLB',export_yup=True)

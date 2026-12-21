@@ -39,6 +39,9 @@ var bench_hold_view=false
 var bench_exit_t=0.
 var muscles=[]
 var layers=[]
+var tumble=0.
+var shunt=0.
+var tumble_side=1.
 func spawn():
 	viewmodel=node(cam)
 	viewmodel.scale=Vector3.ONE*.19
@@ -116,6 +119,12 @@ func log_hand(which,f,i):
 	point.y+=point.x*tan(log_tilt(which,f))*.43
 	return point
 
+# Oversized characters can balance a small prop on one palm. For boxes
+# and vehicles, space the hands under the actual load instead of outside it.
+func palm_press():
+	return grab.kind==6 or maxf(grab.bounds.size.x,grab.bounds.size.z)<.564*size or (grab.kind==2 and grab.bounds.size.y>grab.bounds.size.x*1.95 and grab.bounds.size.y>grab.bounds.size.z*1.95)
+func pine_scale():
+	return maxf(1.,size*.244)
 func animate():
 	var m=bulk
 	var benching=train==18
@@ -123,6 +132,8 @@ func animate():
 	var hips=Vector3(0,.728,-.157)
 	var recline=Transform3D(pivot_tilt,hips-pivot_tilt*Vector3(0,.95,0))
 	var levitate=state=="rise" or train==7
+	var airborne=tumble if train<0 and state=="town" and page=="" else 0.
+	var brace=shunt if train<0 and state=="town" and page=="" else 0.
 	var breath=.012*sin(t*3.)
 	var flex=sin(action*PI)
 	if WORK.has(train):flex=smoothstep(0.,.445,action)*(1.-smoothstep(.486,1.,action))
@@ -136,6 +147,7 @@ func animate():
 	var thrust=pow(maxf(0,1.-absf(action-.43)*2.36),.65)
 	var punch=train in [2,6,8,9]
 	var squat=flex if train==1 else (.42*flex if train in [3,5] else (thrust if train==7 else 0.))
+	squat=maxf(squat,brace*.43)
 	if tree:
 		if active_move==24:squat=flex
 		elif active_move==23:squat=.158*(1.-flex)
@@ -193,6 +205,8 @@ func animate():
 		var foot=Vector3(i*(hip+.046),.11+maxf(0,stride*i)*.49,stride*i)
 		if active_move==16:foot.y+=.048*flex
 		if flying:foot+=Vector3(0,.08,.4*i)
+		if airborne>0.:
+			foot+=Vector3(i*.096,.31+.085*i,.39*i*tumble_side)*airborne
 		var knee=(foot+top)*.5+Vector3(.08*squat*i,0,-.055-.31*sqrt(squat)-abs(stride)*.45)
 		if seated:
 			top=Vector3(i*hip,.659/size,0)
@@ -250,7 +264,14 @@ func animate():
 			wrist=Vector3(i*shoulder,1.36+h,-.44)
 			if hitting:wrist+=Vector3(-i*.22,.089,-.53)*thrust
 		if train==2 and hitting:wrist.y-=.48*thrust
-		if train==22 and not tree:wrist=Vector3(i*(.137 if grab.kind in [0,2,6] else shoulder+.046),1.67+.56*flex,-.334)
+		if train==22 and not tree:
+			if palm_press():
+				wrist=Vector3(shoulder+.136,1.684+.54*flex,-.226) if i>0 else Vector3(-shoulder-.134,1.2+.24*flex,-.427)
+				elbow_dir=Vector3(i*.84,-.251,.112)
+			else:
+				var separation=clampf(maxf(grab.bounds.size.x,grab.bounds.size.z)*.343/size,.14,shoulder+.087)
+				wrist=Vector3(i*separation,1.67+.56*flex,-.286)
+				elbow_dir=Vector3(i*.92,-.376,.187)
 		if tree:
 			var grip=i*clampf(1.23/size,.163,shoulder+.108)
 			wrist=log_wrist(active_move,flex,grip,h,lean)
@@ -262,6 +283,13 @@ func animate():
 			if active_move==4:elbow_dir=Vector3(i*.24,-.84,.73)
 			elif active_move==23:elbow_dir=Vector3(i*.92,-.71,.27)
 			else:elbow_dir=Vector3(i*.73,-.92,.59)
+		if airborne>0. and not hauling:
+			var panic=Vector3(i*(shoulder+.46),1.755+.186*cos(16.*t)*i,-.29)
+			wrist=wrist.lerp(panic,airborne)
+			elbow_dir=Vector3(i*.79,-.78,.25)
+		elif brace>0. and not hauling:
+			wrist=wrist.lerp(Vector3(i*(shoulder+.15),1.39,-.593),brace)
+			elbow_dir=Vector3(i*.79,-.29,.29)
 		if levitate:
 			wrist=foot+Vector3(i*.018,-.092,-.067)
 			elbow_dir=Vector3(i,-1.,-.1)
@@ -290,6 +318,8 @@ func animate():
 		g.scale=Vector3.ONE*(1.+m*.52)
 		# A separate near-camera rig keeps the punching arm readable at every world scale.
 		var w=Vector3(i*(.413+.051*m),-.286+.021*i+breath,-.636)
+		if airborne>0.:w+=Vector3(i*.051,.419+.12*sin(t*18.)*i,-.11)*airborne
+		if brace>0.:w+=Vector3(-.114*i,.181,-.173)*brace
 		w+=Vector3(stride*.047,abs(stride)*.088,0)
 		if state=="town" and not hauling and train<0 and (nearby.get("k",-1) in [0,1,10,11,12,13] or (pos.z< -7. and pos.z> -32.)):
 			w+=Vector3(.133*i,-.105,0.)
@@ -370,6 +400,7 @@ func animate():
 		elif j==4:
 			if fp:f=minf(f,.314)
 			var angle=log_basis(flex,fp)
+			if not fp:f*=pine_scale()
 			item.basis=angle.scaled(Vector3.ONE*f)
 			item.position=mid+(Vector3(0,.058,-.064) if fp else log_offset()*minf(1.,f))
 		else:
@@ -489,6 +520,9 @@ func camera(dt):
 		if train in [11,12,13]:
 			desired=aim+d*Vector3(1.7,1.49,2.23)*m
 			aim+=d*Vector3(.19,.121,.036)*m
+			if train==12:
+				desired=aim+d*Vector3(-1.925 if pos.x< -8. else -2.895,2.081,.404)*m
+				aim+=d*Vector3(-.273,.034,-.092)*m
 		if train==18:desired=aim+Vector3(-2.218,2.241,1.498)
 		if train==6 or (state=="town" and levels[0].position.y<-.001 and levels[0].position.y> -2.5):
 			aim+=d*Vector3(0,-.16,-.64)*m
@@ -532,7 +566,11 @@ func camera(dt):
 	hero.visible=not fp
 	viewmodel.visible=fp
 	hero.position=pos+Vector3.UP*(.078 if train in [1,10] else 0.)
+	hero.rotation=Vector3.ZERO
 	hero.rotation.y=yaw
+	if train<0 and state=="town" and tumble>0.:
+		hero.rotate_object_local(Vector3.RIGHT,-tumble*.473)
+		hero.rotate_object_local(Vector3.BACK,tumble_side*tumble*.524)
 	hero.scale=Vector3.ONE*m
 	if fp:
 		cam.position=head

@@ -52,6 +52,8 @@ func _ready():
 	build()
 	market_build()
 	spawn()
+	for facade in [things[5],props[5].get_child(0)]:
+		text3(facade,Vector3(0,4.25,5.078),"五 星 旅 馆",.732,"FFF7C5")
 	yaw=-.05
 	pitch=-.331
 	extras()
@@ -412,10 +414,12 @@ func choose():
 
 func measure(dt):
 	var ht=book.HEIGHTS[book.tall]
-	var street=smoothstep(14.,20.+ht*.23,maxf(absf(pos.x),absf(pos.z)))
+	var street=smoothstep(16.89,21.+ht*.263,maxf(absf(pos.x),absf(pos.z)))
 	if freight>=0 or destination>=0 or desk>=0 or auto_walk:street=0.
 	# Doorways and counters use a reversible fitting effect.
 	for stop in STOPS:street*=smoothstep(2.,5.+ht*.09,pos.distance_to(stop))
+	street*=smoothstep(5.5,10.+ht*.17,pos.distance_to(Vector3(-71.,0.,-31.)))
+	if train==22 and grab.kind in [5,7]:street=1.
 	var fit=lerpf(1.86,ht,street)/1.86
 	size=lerpf(size,fit,minf(dt*9,1.))
 	if street<=.01:size=1.
@@ -935,6 +939,38 @@ func _process(delta):
 	else:cosmos(dt)
 	animate()
 	after_pose()
+	clear_sight()
+
+# Camera booms must stop at walls, but using full tree volumes also
+# traps the camera under every evergreen. Only fade the intervening
+# foliage, and leave the trunk collider and the shadows intact.
+var soft_props=[]
+var faded={}
+var ghost=StandardMaterial3D.new()
+func clear_sight():
+	if state!="town":return
+	var eye=cam.global_position
+	var focus=eye-cam.global_basis.z*.095 if fp else pos+Vector3.UP*1.12*size
+	var width=.186 if fp else .28+minf(.7,size*.066)
+	var line=AABB(eye,Vector3.ZERO).expand(focus).grow(width)
+	var visible_again=faded.duplicate()
+	if not (absf(eye.x)<12.5 and absf(eye.z)<12.):
+		for row in soft_props:
+			var b=row.bounds
+			if not line.intersects(b) or row==grab or not row.item.visible:continue
+			if row.kind==4:
+				b.position.y+=b.size.y*.28
+				b.size.y*=.72
+			var outer_box=b.grow(width)
+			if not outer_box.has_point(eye) and (fp or outer_box.intersects_segment(eye,focus)==null):continue
+			var o=row.item
+			if not faded.has(o):
+				faded[o]=o.material_override
+				o.material_override=ghost
+			visible_again.erase(o)
+	for o in visible_again:
+		o.material_override=visible_again[o]
+		faded.erase(o)
 
 
 var power_rank=0
@@ -1548,6 +1584,7 @@ func index_town():
 		var o=city.get_node(["WestShop","EastShop","EastJobs","WestJobs"][j])
 		store_item(o,5,SERVICES[j],null,shop_signs[j])
 	var shell=node(town)
+	gym_nodes.append(city.get_node("GymCrown"))
 	store_item(shell,7,"健身房本馆",AABB(Vector3(-13,0,-12),Vector3(26,13,24)),gym_nodes)
 	for i in [3,4,5]:
 		var row=store_item(things[i],i,["黄色出租车","老橡树","五星旅馆"][i-3])
@@ -1562,6 +1599,12 @@ func index_town():
 	wardrobe.free()
 	for i in 34:make_runner(i)
 	traffic.setup(self)
+	ghost.vertex_color_use_as_albedo=true
+	ghost.vertex_color_is_srgb=false
+	ghost.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	ghost.albedo_color=Color(1.,1.,1.,.042)
+	for row in lifts:
+		if row.kind in [0,1,2,4]:soft_props.append(row)
 	var count=[]
 	for i in 8:count.append(lifts.filter(func(v):return v.kind==i).size())
 	print("OBJECTS ",lifts.size()," ",count)
@@ -1732,9 +1775,11 @@ func pick_object(row):
 	row.rest=main.global_transform
 	row.extra=[]
 	for o in row.nodes:row.extra.append(o.global_transform)
+	if row.kind in [5,7]:
+		size=book.HEIGHTS[book.tall]/1.86
+		joint.y+=.011
 	choose_lift_angle()
 	if row.kind==6:
-		row.rest.basis=Basis(Vector3.UP,yaw)
 		for kid in main.get_children():
 			if kid is MeshInstance3D:kid.hide()
 	sound("whoosh")
@@ -1797,11 +1842,15 @@ func after_pose():
 		spotlight.scale=Vector3(radius,.4,radius)*(1.+.049*sin(6.*t))
 	if train!=22:return
 	var mid=(body.GloveL.global_position+body.GloveR.global_position)*.5
-	var v=mid+Vector3.UP*.025*size
-	var tr=Transform3D(Basis(Vector3.UP,sin(action*TAU)*.046),v)*Transform3D(Basis.IDENTITY,-joint)
+	if grab.kind!=4 and palm_press():mid=body.GloveR.global_position
+	var v=mid+Vector3.UP*.084*size
+	var theta=sin(action*TAU)*.026
+	if grab.kind in [0,1,3]:theta+=yaw+(.5*PI if grab.bounds.size.z>grab.bounds.size.x else 0.)
+	if grab.kind==6:theta+=yaw-grab.rest.basis.get_euler().y
+	var tr=Transform3D(Basis(Vector3.UP,theta),v)*Transform3D(Basis.IDENTITY,-joint)
 	if grab.kind==4:
 		var axes=hero.global_basis.orthonormalized()
-		tr=Transform3D(axes*log_basis(sin(action*PI)),mid+axes*log_offset())*Transform3D(Basis.IDENTITY,-joint)
+		tr=Transform3D((axes*log_basis(sin(action*PI))).scaled(Vector3.ONE*pine_scale()),mid+axes*log_offset()*pine_scale())*Transform3D(Basis.IDENTITY,-joint)
 	grab.item.global_transform=tr*grab.rest
 	for j in grab.nodes.size():grab.nodes[j].global_transform=tr*grab.extra[j]
 	var look=lift_frame()
@@ -1815,6 +1864,7 @@ var cutaway=[]
 func lift_frame():
 	var span=grab.bounds.size
 	if grab.kind==4:
+		span*=pine_scale()
 		var distance=maxf(3.47*size,span.y*(.81 if front else .94))
 		var height=size*(2.43 if view_mode==2 else 1.56)+(.32 if view_mode==2 else .23)*span.x
 		var center=pos+Vector3.UP*(size*1.175+.079*span.y)
@@ -1838,7 +1888,11 @@ func choose_lift_angle():
 		var eye=cam_pt[0]
 		var hit_list=[]
 		var score=j*(2.5 if grab.kind==7 else .12)
-		var arm=Vector3(cos(lift_angle),0,-sin(lift_angle))*size*.32
+		# Behind the outermost pavement is a low-detail skyline. A giant's
+		# long camera boom may otherwise end inside one of these facades.
+		if eye.x>149 or eye.x< -175 or eye.z< -188 or eye.z>54:
+			score+=19. if eye.y<32. else 2.5
+		var arm=Vector3(cos(lift_angle),0,-sin(lift_angle))*size*.698
 		for row in lifts:
 			if row.item==grab.item:continue
 			var b=row.bounds.grow(.19)

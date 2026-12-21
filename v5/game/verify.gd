@@ -10,10 +10,13 @@ func begin():
 	print("VIEW ",get_viewport().get_final_transform()," ",DisplayServer.window_get_size())
 	if g.page=="intro":
 		await shot("welcome")
+		if plan=="demo":
+			print("CLIP title ",Engine.get_process_frames())
+			await wait(45)
 		click(1,911,579)
 		await wait(6)
 		await shot("arrival")
-	var names={"orders":"dispatch","district":"district","iron":"iron","traffic":"traffic","views":"views","free":"free","reach":"reach","giant":"giant","demo":"demo"}
+	var names={"orders":"dispatch","district":"district","iron":"iron","traffic":"traffic","views":"views","free":"free","reach":"reach","giant":"giant","circuit":"circuit","demo":"demo"}
 	var q=load("res://qa_"+names.get(plan,"journey")+".gd").new()
 	q.g=g
 	q.dest=dest
