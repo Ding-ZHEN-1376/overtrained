@@ -1,7 +1,7 @@
 # Run from PowerShell 7. No profile or save from an earlier edition is used.
 [CmdletBinding()]
 param(
-    [string[]]$Cases = @('district','views','circuit','traffic','orders','dispatch_save','reach','iron','atlas','free','giant','grand'),
+    [string[]]$Cases = @('district','views','circuit','traffic','orders','dispatch_save','reach','iron','atlas','free','giant','grand','skyline'),
     [string]$Game = '',
     [string]$Godot = '',
     [switch]$Headless,
@@ -29,9 +29,11 @@ $expected = @{
     free=@('WALK_PASS','REVERSAL_PASS','MOTOR_PASS')
     giant=@('TRUCK_PASS','GIANT_PASS')
     grand=@('RESTORE_PASS','MOON_PASS','PERK_PASS')
+    skyline=@('SKYLINE_PASS 15')
 }
 $counts = @{
     views=@{'VIEW_CHECK '=18}
+    skyline=@{'TOWER_PASS '=15}
     circuit=@{'EXERCISE_PASS '=15}
     dispatch_save=@{'RELOAD_OK '=10}
     orders=@{'ORDER_BILL '=5}

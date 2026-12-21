@@ -17,6 +17,7 @@ func begin():
 		await wait(6)
 		await shot("arrival")
 	var names={"orders":"dispatch","district":"district","iron":"iron","traffic":"traffic","views":"views","free":"free","reach":"reach","giant":"giant","circuit":"circuit","demo":"demo"}
+	names["skyline"]="skyline"
 	var q=load("res://qa_"+names.get(plan,"journey")+".gd").new()
 	q.g=g
 	q.dest=dest

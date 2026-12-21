@@ -30,6 +30,7 @@ var music
 var samples={}
 var holdoff=false
 var collapse=-1.
+var collapse_axis=Vector3.BACK
 var cracked=0
 var charge=0.
 var passed=false
@@ -684,6 +685,8 @@ func strike():
 		say("突破！   "+NAMES[stage]+"  已解锁",2.25)
 		if stage==7:
 			collapse=0.
+			collapse_axis=(pos-base[6].origin).slide(Vector3.UP).normalized()
+			if collapse_axis.is_zero_approx():collapse_axis=Vector3.BACK
 			pitch=-.52
 			shake=.134
 			sound("break")
@@ -704,10 +707,24 @@ func demolition_camera():
 	if collapse<0. or collapse>=3.15 or train==7 or state!="town":return
 	var reveal=smoothstep(0.,.31,collapse)*(1.-smoothstep(2.32,3.15,collapse))
 	var drift=smoothstep(0.,2.5,collapse)
-	var eye=Vector3(-10.-8.*drift,21.-5.*drift,-75.-9.*drift)
-	var centre=Vector3(0,18.7-13.1*drift,-121.).lerp(pos+Vector3.UP*size,.154)
+	# Keep the slabs and both shoulders in the shot even at 32 metres.
+	# Anchor the dolly on the last punch so stepping aside cannot spin the shot.
+	var giant=smoothstep(1.,17.2,size)
+	var axis=collapse_axis
+	var side_axis=Vector3(-axis.z,0.,axis.x)
+	var target_base=base[6].origin
+	var eye=target_base+axis*(54.-9.*drift-giant*22.)+side_axis*(25.+7.*drift+giant*29.)
+	eye.y=26.6-8.*drift+giant*14.
+	var centre=target_base+axis*(4.2+8.*giant)
+	centre.y=23.5-15.*drift+giant*(.1+4.1*drift)
 	var shot=Transform3D(Basis.IDENTITY,eye).looking_at(centre,Vector3.UP)
-	cam.transform=cam.transform.interpolate_with(shot,reveal)
+	var mix=cam.transform.interpolate_with(shot,reveal)
+	if not fp and giant>.05 and reveal<1.:
+		var pivot=pos+Vector3.UP*size
+		var a=cam.position-pivot
+		var b=eye-pivot
+		mix.origin=pivot+a.slerp(b,reveal)
+	cam.transform=mix
 	cam.fov=lerpf(cam.fov,60.+6.*drift,reveal)
 	if reveal>.16:
 		viewmodel.hide()
@@ -915,8 +932,13 @@ func _process(delta):
 			measure(dt)
 			city_tick(dt)
 			if collapse>=0 and collapse<4.1:
+				var before=collapse
 				collapse+=dt
 				fall()
+				if before<1.98 and collapse>=1.98:
+					sound("impact",-5.,.57)
+					for i in 6:
+						burst(base[6].origin+Vector3(14.,1.1,0.).rotated(Vector3.UP,i*TAU/6.),4.2,12,true)
 		else:globe.rotation.y+=dt*.12
 		move_player(dt)
 		if state=="town":
@@ -934,7 +956,7 @@ func _process(delta):
 		demolition_camera()
 		if state=="town" and traffic.recoil>0. and train<0:
 			cam.rotation.z+=sin(traffic.recoil*PI*1.25)*.21
-		if state=="town" and traffic.party>0. and traffic.last_body!=null and train<0 and not auto_walk:
+		if state=="town" and traffic.party>0. and traffic.last_body!=null and train<0 and not auto_walk and (collapse<0. or collapse>=3.15):
 			impact_camera()
 	else:cosmos(dt)
 	animate()
@@ -1730,7 +1752,7 @@ func find_object():
 	hot_object={}
 	if traffic.recoil>0. or traffic.party>0.:return
 	if train>=0 or freight>=0 or desk>=0 or auto_walk or (absf(pos.x)<13. and absf(pos.z)<12.03):return
-	if stage==7 and near_id==7:return
+	if stage==7 and (near_id==7 or collapse<2.6):return
 	if not focus_stock.is_empty() and ground_gap(focus_stock)<(8. if focus_stock.kind==6 else 3.5):
 		hot_object=focus_stock
 		return
