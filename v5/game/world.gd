@@ -5,6 +5,7 @@ var things=[]
 var levels=[]
 var paints={}
 var town
+var district={}
 var hero
 var sky
 var sun
@@ -118,11 +119,18 @@ func build():
 	source.free()
 	var city=preload("res://town.glb").instantiate()
 	town.add_child(city)
+	district=JSON.parse_string(FileAccess.get_file_as_string("res://district.json"))
+	for p in district.solid:
+		obs.append([city.get_node(p[0]),AABB(Vector3(p[1],p[2],p[3])-Vector3(p[4],p[5],p[6])*.5,Vector3(p[4],p[5],p[6]))])
+	for p in district.signs:
+		var label=text3(city.get_node(p[0]),Vector3(p[1],p[2],p[3]),p[4],p[5],p[6],p[7])
+		label.visibility_range_end=128.
 	for o in city.get_children():
 		var enamel=o.mesh.surface_get_material(0)
 		enamel.vertex_color_use_as_albedo=true
 		enamel.vertex_color_is_srgb=false
-		if o.name.begins_with("Parked") or o.name.begins_with("Block") or o.name in ["Hotel","Taxi"]:add_body(o)
+		if o.name.begins_with("Parked") or o.name.begins_with("Scooter") or o.name in ["Hotel","Taxi"]:add_body(o)
+		if o.name.begins_with("Tree") or o.name.begins_with("Lamp"):o.visibility_range_end=205.
 		if o.name.begins_with("Floor"):
 			levels.append(o)
 	levels.sort_custom(func(a,b):return a.position.y<b.position.y)
@@ -132,6 +140,11 @@ func build():
 	var street_parts=preload("res://street.glb").instantiate()
 	town.add_child(street_parts)
 	street_parts.name="Harbour" 
+	for item in street_parts.get_children():
+		item.visibility_range_end=152.
+		if str(item.name).begins_with("streetlight") or str(item.name).begins_with("trafficlight"):
+			obs.append([item,AABB(Vector3(item.position.x-.31,0,item.position.z-.31),Vector3(.62,5.2,.62))])
+		else:add_body(item)
 	obs.append([things[4],AABB(Vector3(-.5,0,-42.5),Vector3(1,6,1))])
 	club_build()
 	for i in range(32):

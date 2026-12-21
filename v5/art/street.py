@@ -32,21 +32,44 @@ def place(k,x,z,a=0):
  o.location=(x,-z,o.dimensions.z/2+.05)
  o.rotation_euler.z=a
 for i in [-1,1]:
- for z in [-16,-27,-37,-60,-90,-143,22]:
-  place('bench',i*12.6,z,math.pi*.5*i)
-  place('trash_A',i*12.6,z+1.6)
-  place('bush',i*13.4,z-1.75)
-  place('bush',i*13.45,z-2.85)
- for z in [-20,-39,-65,15]:
-  place('streetlight',i*11.4,z,math.pi*.5*i)
-  place('firehydrant',i*11.45,z+1.94)
- for z in [-29,-52,-94]:
-  place('trafficlight_B',i*11.46,z,math.pi*i*.5)
- for j,z in enumerate([-46,-62,-77,-107,-122,20]):
-  place(['car_hatchback','car_police','car_taxi'][j%3],i*8.75,z,0 if i<0 else math.pi)
+ for z in [-16,-28,-37,-69,-89,-142,22]:
+  x=12.56 if z>-49 else (8.4 if z>-108 else 6)
+  if z in [-69,-89,-142]:continue
+  if z in [-37,-28]:continue
+  place('bench',i*x,z,math.pi*.5*i)
+  place('trash_A',i*x,z+1.6)
+  place('bush',i*(x+.8),z-1.88)
+  place('bush',i*(x+.89),z-2.91)
+ for z in [-66,-95,-139,-167]:
+  x=23.96
+  place('firehydrant',x*i,z)
+ for z in [-46,-65]:
+  place('trafficlight_B',i*6.58,z,math.pi*i*.5)
+ for x in [36,74,93,111,57,24]:
+  place('bench',i*x,-45.,math.pi)
+  place('trash_A',i*(x+1.715),-45.)
+  place('bush',i*(x-1.65),-45.)
+  place('firehydrant',i*(x+3),-47.5)
+ for z in [-16,-20,21,32,-99,-122,-76,-159]:
+  if i>0:continue
+  place('bench',-140.28,z,math.pi*.5)
+  place('trash_A',-140.45,z+1.6)
+  place('streetlight',-138.7,z,math.pi*.5)
+ for x,z in [(32,-122),(65,-135),(91,-117),(119,-117),(45,-17),(71,-37),(97,-8),(94,11),(106,16),(117,23)]:
+  if i<0 and z<-113:continue
+  place('bench',i*x,z)
+  place('bush',i*(x-1.91),z)
+  place('trash_A',i*(x+1.73),z-.18)
  place('dumpster',i*15,10)
- for j,z in enumerate([-70,-118,-17,18,-170]):
-  place('building_'+('G' if j%2 else 'D')+'_withoutBase',i*92,z,math.pi*.5*i)
+ place('bench',i*12.07,-35,math.pi*.5*i)
+ place('firehydrant',i*11.45,-24.64)
+ place('trash_A',i*12.45,-18.88)
+ place('bush',i*13.2,-26.2)
+ place('car_police',i*45,28)
+for x,z in [(-130,-32),(-130,15),(-62,17),(-132,-68),(85,-11),(69,24),(-81,-37),(-34,-40)]:
+ place('dumpster',x,z)
+for x,z in [(-115,-101),(-79,-102),(89,-97),(112,-104),(-24,-91),(23,-90),(77,-24)]:
+ place('streetlight',x,z,0)
 for o in ref.values():bpy.data.objects.remove(o,do_unlink=True)
 bpy.ops.file.pack_all()
 bpy.context.preferences.filepaths.save_version=0
