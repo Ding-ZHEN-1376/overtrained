@@ -11,3 +11,28 @@ __pycache__/
 *.tmp
 *.pck
 *.cfg.bak
+
+# Godot local state, signing credentials and save slots
+**/.import/
+**/export_credentials.cfg
+**/override.cfg
+**/run.cfg
+**/qa5_*.cfg
+*.pfx
+*.p12
+*.keystore
+*.jks
+.env
+.env.*
+!.env.example
+
+# Local recordings, editors and OS metadata
+*.avi
+*.mp4
+*.blend@
+*.pyc
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,16 @@
+# Keep model, texture and audio bytes intact when teammates use different OSes.
+*.blend binary
+*.glb binary
+*.bin binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.wav binary
+*.ogg binary
+*.webp binary
+*.uid text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+/README.md text eol=lf
+/CONTRIBUTING.md text eol=lf
+/.github/*.md text eol=lf
